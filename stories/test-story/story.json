@@ -130,7 +130,7 @@
       "background": "bg_black",
       "fx": [],
       "lines": [
-        { "text": "[TEST] Nora shows every mood on a black background. Stay a few seconds on each line: she blinks in the calm moods (not while laughing, her eyes are shut then), and there is no light edge around her." },
+        { "text": "[TEST] Nora shows every mood on a black background. Stay a few seconds on each line: she blinks in neutral, happy and sad (not while scared or laughing), and there is no light edge around her." },
         { "speaker": "nora", "text": "This is how I look most nights.", "mood": "neutral" },
         { "speaker": "nora", "text": "And this is me when the coffee machine works.", "mood": "happy" },
         { "speaker": "nora", "text": "...and this is me when it doesn't.", "mood": "sad" },
