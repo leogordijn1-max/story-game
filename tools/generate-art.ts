@@ -73,6 +73,8 @@ interface StylePreset {
   name: string;
   fits: string;
   style: string;
+  /** Style of background prompts (no eyes or figures in it). */
+  background: string;
   negative: string;
 }
 
@@ -87,11 +89,20 @@ function readPresets(): Record<ArtStyle, StylePreset> {
 }
 
 /** The style of a story: its "artStyle" in story.json, or the default. */
-function readStyle(artStyle: ArtStyle = DEFAULT_ART_STYLE): { style: string; negative: string } {
+function readStyle(artStyle: ArtStyle = DEFAULT_ART_STYLE): Style {
   const preset = readPresets()[artStyle];
   if (!preset) throw new UserError(`Unknown artStyle "${artStyle}". Known: ${ART_STYLES.join(', ')}.`);
-  return { style: preset.style, negative: preset.negative };
+  return { style: preset.style, background: preset.background ?? preset.style, negative: preset.negative };
 }
+
+interface Style {
+  style: string;
+  background: string;
+  negative: string;
+}
+
+/** Backgrounds are empty places. */
+const BACKGROUND_NEGATIVE = 'people, person, human figure, character';
 
 /** The appeal of a character (assets.json). */
 let appealOf: (id: string) => string | undefined = () => undefined;
@@ -273,7 +284,7 @@ interface Ctx {
   comfy: Comfy;
   report: Report;
   save: () => void;
-  style: { style: string; negative: string };
+  style: Style;
   turbo: boolean;
   force: boolean;
   method: Method;
@@ -472,10 +483,10 @@ async function generate(ctx: Ctx, item: string, n: number, retry = false): Promi
     attempt = { n, seed, method, turbo: ctx.turbo, file: `${file}.cut.png`, at: new Date().toISOString(), ...(from ? { from } : {}) };
   } else {
     const b = assets.backgrounds![item];
-    const positive = `${style.style}${accent} ${b.prompt} A wide establishing shot of the empty place, with no people in it.`;
+    const positive = `${style.background}${accent} ${b.prompt} A wide establishing shot of the empty place, with no people in it.`;
     const seed = b.seed! + offset;
     process.stdout.write(`  ${item} (attempt ${n}${ctx.turbo ? ', turbo' : ''}, seed ${seed}) … `);
-    const out = await ctx.comfy.run(buildWorkflow(config, { kind: 'background', positive, negative: style.negative, seed, turbo: ctx.turbo }), [SAVE_IMAGE]);
+    const out = await ctx.comfy.run(buildWorkflow(config, { kind: 'background', positive, negative: `${style.negative}, ${BACKGROUND_NEGATIVE}`, seed, turbo: ctx.turbo }), [SAVE_IMAGE]);
     write(`${file}.png`, out[SAVE_IMAGE]);
     const final = await finishBackground(out[SAVE_IMAGE], config.background.width, config.background.height);
     write(`${file}.final.webp`, final);
@@ -580,14 +591,14 @@ async function doDraft(ctx: Ctx, count: number): Promise<void> {
     const c = assets.characters?.[name];
     const positive = c
       ? characterPrompt(designs[name], faceText(name, BASE), style.style, assets.accent, true, appealOf(name))
-      : `${style.style}${accent} ${assets.backgrounds![name].prompt} A wide establishing shot of the empty place, with no people in it.`;
+      : `${style.background}${accent} ${assets.backgrounds![name].prompt} A wide establishing shot of the empty place, with no people in it.`;
     const dir = join(workDir(ctx.storyId), 'drafts', name);
     const images: { seed: number; image: Buffer }[] = [];
     for (let i = 0; i < count; i++) {
       const seed = randomSeed();
       const start = Date.now();
       process.stdout.write(`  draft ${name} ${i + 1}/${count} (${flag('full') ? 'full model' : 'turbo'}, seed ${seed}) … `);
-      const job = { kind: c ? ('character' as const) : ('background' as const), positive, negative: c ? negativeFor(name, style.negative, faceText(name, BASE)) : style.negative, seed, turbo: !flag('full'), removeBackground: false };
+      const job = { kind: c ? ('character' as const) : ('background' as const), positive, negative: c ? negativeFor(name, style.negative, faceText(name, BASE)) : `${style.negative}, ${BACKGROUND_NEGATIVE}`, seed, turbo: !flag('full'), removeBackground: false };
       const out = await ctx.comfy.run(buildWorkflow(config, job), [SAVE_IMAGE]);
       write(join(dir, `${seed}.png`), out[SAVE_IMAGE]);
       images.push({ seed, image: out[SAVE_IMAGE] });

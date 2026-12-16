@@ -71,6 +71,7 @@ How a module is built: `src/modules/<name>/engine.ts` (no DOM; registers effects
   - `dark`: sharp lines, strong contrast, cool colours, clean (no rough hatching). Horror, thriller, crime, action, dark fantasy.
 - The style text is part 1 of every prompt and the negative goes with every image; edit them in `tools/art/styles.json` (plain English sentences: the Anima model prefers sentences over tags). The preset names must match `ART_STYLES` in `src/engine/types.ts` (the validator checks `artStyle`). The story's accent colour comes from `assets.json` (`"accent"`).
 - Characters must stand out on dark scenes: light or bright pieces in the outfit, a clear accent colour, and the rim light of the style. Check `sheet-dark.png`.
+- Each preset also has a `background` text (part 1 of background prompts: no eyes or figures, a bit softer than the characters so they stand out); backgrounds always get "people" in the negative. A background prompt in assets.json works best when it lists every object and says the image "fills the whole frame from edge to edge" (otherwise a white vignette can appear).
 - Never name existing artists or studios in a style.
 
 ## Generating art (ComfyUI, local)

@@ -9,7 +9,7 @@
   },
   "backgrounds": {
     "bg_museum_desk": {
-      "prompt": "The security guard's desk in the entrance hall of an old city museum at night. On the desk: a green desk lamp that is switched on, a radio, a logbook and a flashlight. Behind it, tall dark arched windows with rain running down the glass, and marble columns fading into the dark.",
+      "prompt": "The night guard's desk in the grand entrance hall of an old city museum, seen from slightly above eye level. On the wooden desk: a green banker's desk lamp that is switched on and casts a warm pool of light, an old radio, an open logbook with a pen, and a black metal flashlight lying on its side. Behind the desk, tall dark arched windows with rain running down the glass, marble columns, a polished stone floor and a richly detailed hall that fades into the dark. The image fills the whole frame from edge to edge.",
       "seed": 1226382748
     },
     "bg_upper_gallery": {

@@ -11,9 +11,37 @@
           "at": "2026-12-16T17:19:16.572Z",
           "verdict": "ok",
           "note": "Fits the style and has a calm museum mood, a bit light and inky, no text."
+        },
+        {
+          "n": 2,
+          "seed": 1226382748,
+          "method": "text",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\bg_museum_desk-a2.png",
+          "at": "2026-12-16T21:29:39.063Z",
+          "verdict": "rejected",
+          "note": "flat vector look, much simpler than the gallery; flashlight missing"
+        },
+        {
+          "n": 3,
+          "seed": 1226398586,
+          "method": "text",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\bg_museum_desk-a3.png",
+          "at": "2026-12-16T21:30:54.115Z"
+        },
+        {
+          "n": 4,
+          "seed": 1226382748,
+          "method": "text",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\bg_museum_desk-a4.png",
+          "at": "2026-12-16T21:31:38.012Z",
+          "verdict": "ok",
+          "note": "vn-clean: rich detail, lamp on, logbook, flashlight, radio, rain on arched windows"
         }
       ],
-      "chosen": 1
+      "chosen": 4
     },
     "bg_upper_gallery": {
       "attempts": [
@@ -26,9 +54,19 @@
           "at": "2026-12-16T17:19:48.044Z",
           "verdict": "ok",
           "note": "Strong cinematic depth and warm light, consistent style, no text."
+        },
+        {
+          "n": 2,
+          "seed": 419098885,
+          "method": "text",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\bg_upper_gallery-a2.png",
+          "at": "2026-12-16T21:30:12.792Z",
+          "verdict": "ok",
+          "note": "vn-clean: moonlit gallery, display cases, clear floor space for characters"
         }
       ],
-      "chosen": 1
+      "chosen": 2
     },
     "nora/neutral": {
       "attempts": [
