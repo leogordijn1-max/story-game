@@ -26,7 +26,12 @@ export interface Line {
   speaker?: string;
   text: string;
   mood?: string;
+  /** Where the speaker stands; if omitted the UI picks a free spot. */
+  position?: Position;
 }
+
+export type Position = 'left' | 'center' | 'right';
+export const POSITIONS: readonly Position[] = ['left', 'center', 'right'];
 
 export interface Choice {
   text: string;

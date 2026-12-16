@@ -1,6 +1,14 @@
 import { applyEffects, checkCondition, resolveNext } from './conditions';
 import type { Choice, GameState, Line, Scene, Story } from './types';
 
+/** Plain-JSON copy of the runner state, for saving. */
+export interface Snapshot {
+  sceneId: string;
+  stats: Record<string, number>;
+  flags: string[];
+  modules: Record<string, unknown>;
+}
+
 /** Plays a story: tracks the current scene, line and state. Knows nothing about the screen. */
 export class StoryRunner {
   state!: GameState;
@@ -18,6 +26,28 @@ export class StoryRunner {
       modules: {},
     };
     this.enter(this.story.start);
+  }
+
+  snapshot(): Snapshot {
+    return {
+      sceneId: this.sceneId,
+      stats: { ...this.state.stats },
+      flags: [...this.state.flags],
+      modules: structuredClone(this.state.modules),
+    };
+  }
+
+  /** Restores a snapshot at the start of its scene. Throws if the scene no longer exists. */
+  restore(snap: Snapshot): void {
+    if (!this.story.scenes[snap.sceneId]) throw new Error(`Saved scene "${snap.sceneId}" no longer exists.`);
+    const stats = { ...(this.story.state?.stats ?? {}) };
+    for (const [k, v] of Object.entries(snap.stats ?? {})) if (k in stats && typeof v === 'number') stats[k] = v;
+    this.state = {
+      stats,
+      flags: new Set((snap.flags ?? []).filter((f) => typeof f === 'string')),
+      modules: structuredClone(snap.modules ?? {}),
+    };
+    this.enter(snap.sceneId);
   }
 
   get scene(): Scene {

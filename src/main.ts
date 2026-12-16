@@ -1,20 +1,19 @@
-import { listStoryIds, loadStory } from './engine/load';
-import { showError } from './ui/error';
-import { startPlayer } from './ui/player';
+import { loadStory } from './engine/load';
+import { readSave } from './save/saves';
+import { applySettings } from './save/settings';
+import { App } from './ui/app';
+import './ui/styles.css';
 
-async function main(root: HTMLElement): Promise<void> {
-  try {
-    const ids = listStoryIds();
-    const requested = new URLSearchParams(location.search).get('story');
-    const id = requested ?? ids[0];
-    if (!id) throw new Error('No stories found in the stories folder.');
-    const story = await loadStory(id);
-    document.title = `${story.title} – Story Game`;
-    startPlayer(root, story);
-  } catch (e) {
-    showError(root, e);
-  }
-}
+applySettings();
 
 const root = document.querySelector<HTMLElement>('#app');
-if (root) void main(root);
+if (root) {
+  const app = new App(root);
+  // ?story=<id> jumps straight into a story (handy for testing).
+  const requested = new URLSearchParams(location.search).get('story');
+  if (requested) {
+    loadStory(requested).then((story) => app.play(story, readSave(story.id)), app.error);
+  } else {
+    app.menu();
+  }
+}

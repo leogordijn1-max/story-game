@@ -1,0 +1,215 @@
+import { StoryRunner } from '../../engine/runner';
+import type { Choice, Ending, Story } from '../../engine/types';
+import { NARRATOR } from '../../engine/validate';
+import { clearSave, writeSave } from '../../save/saves';
+import type { SaveData } from '../../save/saves';
+import { CHARS_PER_SECOND, getSettings } from '../../save/settings';
+import { button, el, fadeMs, wait } from '../dom';
+import { renderError } from '../error';
+import type { Nav, Screen } from '../nav';
+import { DevPanel } from './devpanel';
+import { Stage } from './stage';
+import { TextBox } from './textbox';
+
+/**
+ * line:    a line is typing or waiting for a click
+ * next:    last line shown; a click continues via scene.next
+ * choices: choices are on screen
+ * ending:  ending panel is on screen
+ * busy:    a scene transition is running
+ */
+type Phase = 'line' | 'next' | 'choices' | 'ending' | 'busy';
+
+export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Screen {
+  const runner = new StoryRunner(story);
+  const root = el('div', 'player');
+  const stage = new Stage();
+  const textbox = new TextBox();
+  const choices = el('div', 'choices');
+  const ui = el('div', 'layer layer-ui');
+  const fade = el('div', 'fade on');
+  const dev = import.meta.env.DEV ? new DevPanel() : null;
+
+  const menuButton = button('Menu', () => nav.menu(), 'menu-button');
+  ui.append(textbox.el, choices, menuButton);
+  if (dev) ui.append(dev.el);
+  root.append(stage.el, ui, fade);
+
+  let phase: Phase = 'busy';
+  let background = save?.background;
+  let ending: HTMLElement | null = null;
+
+  // ---- scene flow ----
+
+  function enterScene(): void {
+    const scene = runner.scene;
+    if (scene.background) background = scene.background;
+    stage.setBackground(background);
+    stage.clearCharacters();
+    choices.replaceChildren();
+    ending?.remove();
+    ending = null;
+    textbox.el.hidden = runner.lines.length === 0;
+
+    if (scene.ending) clearSave(story.id);
+    else writeSave({ ...runner.snapshot(), storyId: story.id, background });
+
+    if (runner.lines.length) showLine();
+    else afterLines();
+  }
+
+  function showLine(): void {
+    const line = runner.currentLine!;
+    const id = line.speaker && line.speaker !== NARRATOR && story.characters[line.speaker] ? line.speaker : null;
+    const character = id ? story.characters[id] : null;
+    if (id && character) stage.showCharacter(id, character.name, character.color, line.mood, line.position);
+    stage.setSpeaking(id);
+    phase = 'line';
+    updateDev();
+    const speaker = character ? { name: character.name, color: character.color } : null;
+    textbox.show(speaker, line.text, CHARS_PER_SECOND[getSettings().textSpeed], () => {
+      if (runner.linesDone) safe(afterLines);
+      else textbox.showHint();
+    });
+  }
+
+  function afterLines(): void {
+    const scene = runner.scene;
+    updateDev();
+    if (scene.ending) return showEnding(scene.ending);
+    const list = runner.visibleChoices();
+    if (list.length) return showChoices(list);
+    if (scene.next === undefined)
+      throw new Error(`Scene "${runner.sceneId}": every choice is hidden by "requires", so the player is stuck.`);
+    if (!runner.lines.length) return void go(() => runner.continue());
+    phase = 'next';
+    textbox.showHint();
+  }
+
+  function advance(): void {
+    if (phase === 'line') {
+      if (textbox.typing) textbox.finish();
+      else if (!runner.linesDone) {
+        runner.advanceLine();
+        showLine();
+      }
+    } else if (phase === 'next') {
+      void go(() => runner.continue());
+    }
+  }
+
+  /** Fade to black, change scene, fade back in. */
+  async function go(action: () => void): Promise<void> {
+    phase = 'busy';
+    textbox.stop();
+    fade.classList.add('on');
+    await wait(fadeMs());
+    if (!safe(() => {
+      action();
+      enterScene();
+    })) return;
+    fade.classList.remove('on');
+  }
+
+  // ---- choices and ending ----
+
+  function showChoices(list: Choice[]): void {
+    phase = 'choices';
+    textbox.hideHint();
+    choices.replaceChildren(
+      ...list.map((choice, i) => {
+        const b = button('', () => {
+          if (phase !== 'choices') return;
+          void go(() => runner.choose(choice));
+        }, 'choice');
+        b.append(el('span', 'choice-num', String(i + 1)), choice.text);
+        b.style.animationDelay = `${i * 140}ms`;
+        return b;
+      }),
+    );
+  }
+
+  function showEnding(end: Ending): void {
+    phase = 'ending';
+    textbox.hideHint();
+    ending = el('div', 'ending');
+    const card = el('div', 'ending-card');
+    const actions = el('div', 'ending-actions');
+    actions.append(
+      button('Play again', () => void go(() => runner.restart())),
+      button('Main menu', () => nav.menu(), 'btn btn-quiet'),
+    );
+    card.append(el('p', 'ending-kicker', 'Ending'), el('h2', 'ending-title', end.title));
+    if (end.tone) card.append(el('p', 'ending-tone', end.tone));
+    card.append(actions);
+    ending.append(card);
+    ui.append(ending);
+  }
+
+  // ---- errors, input, dev ----
+
+  /** Runs fn; on error shows the error inside the player instead of a blank screen. */
+  function safe(fn: () => void): boolean {
+    try {
+      fn();
+      return true;
+    } catch (e) {
+      phase = 'busy';
+      textbox.stop();
+      const panel = el('div', 'page error-page player-error');
+      renderError(panel, e);
+      panel.append(button('Main menu', () => nav.menu()));
+      root.replaceChildren(panel);
+      return false;
+    }
+  }
+
+  function updateDev(): void {
+    dev?.update(runner, background);
+  }
+
+  const onClick = (e: MouseEvent) => {
+    if ((e.target as Element).closest('button, details, a, input')) return;
+    safe(advance);
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.code === 'Space' || e.code === 'Enter') {
+      if ((e.target as Element).closest?.('button, summary, input')) return; // they handle their own keys
+      e.preventDefault();
+      safe(advance);
+    } else if (phase === 'choices' && /^[1-9]$/.test(e.key)) {
+      choices.querySelectorAll('button')[Number(e.key) - 1]?.click();
+    } else if (e.key === 'Escape') {
+      nav.menu();
+    }
+  };
+
+  root.addEventListener('click', onClick);
+  document.addEventListener('keydown', onKey);
+
+  // ---- start ----
+
+  if (save) {
+    try {
+      runner.restore(save);
+    } catch (e) {
+      console.warn('Save could not be restored; starting over.', e);
+      clearSave(story.id);
+      background = undefined;
+      runner.restart();
+    }
+  }
+  if (safe(enterScene)) {
+    requestAnimationFrame(() => fade.classList.remove('on'));
+  }
+
+  return {
+    el: root,
+    destroy() {
+      textbox.stop();
+      document.removeEventListener('keydown', onKey);
+    },
+  };
+}

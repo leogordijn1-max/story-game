@@ -2,6 +2,7 @@ import './core-rules';
 import { conditionKeys, effectKeys, getConditionRule, getEffectRule, mainConditionKeys } from './registry';
 import type { ValidateContext } from './registry';
 import type { Story } from './types';
+import { POSITIONS } from './types';
 
 /** Speaker id that never needs an entry in "characters". */
 export const NARRATOR = 'narrator';
@@ -108,6 +109,8 @@ export function validateStory(data: unknown): string[] {
         requireString(line, 'text', lp, err);
         if (line.speaker !== undefined && typeof line.speaker !== 'string') err(`${lp}.speaker`, 'must be text');
         if (line.mood !== undefined && typeof line.mood !== 'string') err(`${lp}.mood`, 'must be text');
+        if (line.position !== undefined && !POSITIONS.includes(line.position as never))
+          err(`${lp}.position`, `must be one of: ${POSITIONS.join(', ')}`);
         if (characters && typeof line.speaker === 'string' && line.speaker !== NARRATOR && !(line.speaker in characters))
           err(`${lp}.speaker`, `character "${line.speaker}" is not in "characters"`);
       });

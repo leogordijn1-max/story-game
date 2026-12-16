@@ -21,8 +21,17 @@ Types live in `src/engine/types.ts`; `src/engine/validate.ts` checks every story
 - Effect and condition keys live in a registry (`src/engine/registry.ts`; core keys in `core-rules.ts`). Modules add their own keys with `registerEffect` / `registerCondition` and a `module` name; a story must list that module in `modules` to use them. Unknown keys are validation errors. Module state goes in `GameState.modules[<module>]`.
 - Conditions (`requires`, `if`): `{ "flag": "x" }`, `{ "notFlag": "x" }`, `{ "stat": "courage", ">=": 2 }` (also `>`, `<`, `<=`, `==`, `!=`), `{ "all": [...] }`, `{ "any": [...] }`.
 - `next`: a scene id, or `[{ "if": <condition>, "go": "s050" }, { "go": "s051" }]` (first match wins; the last branch has no `if`).
+- `position` on a line (`left` | `center` | `right`) places the speaker; otherwise the UI picks left, then right, then center. Characters leave the stage when the scene changes.
+- `background` carries over until a scene names another one.
 - A scene needs `choices`, `next` or `ending`. A scene without choices continues via its own `next`.
 - Stories are found automatically in `stories/*/story.json`; `?story=<id>` in the URL picks one.
+
+## Code layout notes
+
+- `src/engine/` knows the format and the rules, never the screen. `src/ui/` draws it (`ui/player/`: stage layers, text box, dev panel). `src/save/` wraps localStorage (it may fail; never crash on it).
+- Saves (`src/save/saves.ts`) carry `version`. When the save shape changes, bump `SAVE_VERSION` and migrate old saves in `readSave`.
+- Placeholders stand in for art until phase 4: a gradient per background name, a silhouette per character in its color.
+- The dev panel (top left in the player) only exists in `npm run dev`.
 
 ## Commands
 
