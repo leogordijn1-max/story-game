@@ -7,7 +7,34 @@
   "state": { "stats": { "courage": 0 }, "flags": [] },
   "characters": {
     "sam": { "name": "Sam", "color": "#7fb3d5", "voice": "male-dry" },
-    "nora": { "name": "Nora", "color": "#d39ac0", "voice": "female-low", "relationship": 0 }
+    "nora": {
+      "name": "Nora",
+      "color": "#d39ac0",
+      "voice": "female-low",
+      "relationship": 0,
+      "role": "main",
+      "vibe": "a dry, sharp night curator who knows every creak of the building",
+      "admirable": "unshakable calm and a dry sense of humour; nothing in the dark surprises her",
+      "who": "a woman in her mid-forties, with faint lines around her eyes and a single bright silver streak running through the front of her dark hair; she is the night curator of an old city museum",
+      "proportion": "very tall and narrow, with a long neck, long arms and long, thin fingers, made even taller by a huge coat with wide, hard, square shoulders that stick out past her own",
+      "shape": { "form": "triangle", "where": "the hard, angular shoulders of her coat, a sharp asymmetrical bob that ends in points at her jaw, and a narrow face with a pointed chin" },
+      "clothing": [
+        "a long charcoal wool coat a size too big, with padded square shoulders and frayed cuffs, inherited from the curator before her",
+        "a black turtleneck sweater, washed so often it has gone soft and slightly grey",
+        "narrow dark plaid trousers"
+      ],
+      "signature": "a heavy iron key ring crowded with a dozen old brass keys of different sizes, hanging from a long cord around her neck so the keys rest on her chest",
+      "contradiction": "a small but clearly visible cheap pink plastic T-rex pin, glow-in-the-dark, from the museum's children's wing on the lapel of her serious coat",
+      "palette": { "main": "charcoal grey and deep ink blue", "accent": "a soft rose pink, on the dinosaur pin and the lining of her coat", "hex": ["#2b2d33", "#1f2a44", "#d39ac0"] },
+      "posture": "She stands very upright with her weight on one hip and one hand on her hip, her other long hand lifting the bunch of brass keys on her chest, her head tilted slightly as if she is sizing you up.",
+      "expression_range": "restrained and dry: happiness is a crooked smile on one side of her mouth, fear shows as stillness rather than panic",
+      "expressions": {
+        "neutral": "a cool, assessing look, one eyebrow raised a fraction, her lips closed and not smiling",
+        "happy": "a crooked smile on one side of her mouth and amused, narrowed eyes",
+        "sad": "her eyes lowered and glistening, the inner ends of her eyebrows lifted, her mouth closed with the corners turned down",
+        "scared": "her eyes wide open with white showing all around the irises, her eyebrows raised high, her lips pressed together in a thin line"
+      }
+    }
   },
   "items": {
     "brass_key": { "name": "Brass key", "description": "Small and warm from the lamp. It smells of oil." },

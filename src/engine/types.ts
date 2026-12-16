@@ -76,12 +76,42 @@ export interface Scene {
   onLose?: string;
 }
 
+export const ROLES = ['main', 'side'] as const;
+export type Role = (typeof ROLES)[number];
+/** Shape language: round (friendly, soft), square (solid, stubborn), triangle (sharp, dangerous, energetic). */
+export const SHAPES = ['round', 'square', 'triangle'] as const;
+export type Shape = (typeof SHAPES)[number];
+
 export interface Character {
   name: string;
   /** Art folder in art/characters/ (default: the character id). */
   art?: string;
   color?: string;
   voice?: string;
+  // Design block (ROADMAP "Personage-ontwerp"): not used by the engine, it drives the image prompts.
+  role?: Role;
+  /** The feeling in one sentence. */
+  vibe?: string;
+  /** Something players admire: nerve, calm, humour, a talent. */
+  admirable?: string;
+  /** Age and build. */
+  who?: string;
+  /** The one exaggerated proportion (very tall and thin, broad and heavy, a huge coat, …). */
+  proportion?: string;
+  shape?: { form: Shape; where: string };
+  /** 3–4 specific pieces, each with its state (worn, too big, new, mended). */
+  clothing?: string[];
+  signature?: string;
+  /** One thing that does not fit the rest (a tough jacket with a childish pin). */
+  contradiction?: string;
+  /** Colours in words (for the prompt), optionally with hex codes. */
+  palette?: { main: string; accent: string; hex?: string[] };
+  /** Body language of the base pose. */
+  posture?: string;
+  /** How far emotions go for this character ("happy" is a crooked half-smile, …). */
+  expression_range?: string;
+  /** Per mood: body language first, then the face. "neutral" is the base image. */
+  expressions?: Record<string, string>;
   [extra: string]: unknown;
 }
 

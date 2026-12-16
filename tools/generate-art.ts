@@ -16,18 +16,17 @@ import { dirname, join } from 'node:path';
 import { Comfy, UserError, loadConfig } from './art/comfy';
 import type { ComfyConfig, Method } from './art/comfy';
 import { applyMask, compositeFace, contactSheet, contentBox, ellipseMask, eyeBand, faceRegion, finishBackground, finishCharacter } from './art/images';
-import type { Box, Ellipse } from './art/images';
+import type { Box, Face } from './art/images';
 import sharp from 'sharp';
 import { loadReport, saveReport } from './art/report';
 import type { Attempt, Report } from './art/report';
 import { SAVE_IMAGE, SAVE_MASK, buildWorkflow } from './art/workflows';
+import { characterPrompt, checkDesign } from './art/prompt';
+import type { Design } from './art/prompt';
 
+/** In assets.json a character only has its seed and blink setting; the design (and so the prompt) lives in story.json. */
 interface CharacterAssets {
   seed?: number;
-  look: string;
-  /** Expression of the base image (default: a calm, neutral expression). */
-  base?: string;
-  expressions?: Record<string, string>;
   /** true: a blink version of neutral and of every expression; or a list of moods ("neutral", "happy", …). */
   blink?: boolean | string[];
 }
@@ -43,7 +42,6 @@ const BASE = 'neutral';
 const CLOSED_EYES =
   'both eyes closed in the middle of a blink: the eyelids are fully shut and drawn as two calm curved lines, with no pupils or eye whites showing';
 const OPEN_EYES_NEGATIVE = 'open eyes, pupils, irises, half-closed eyes';
-const NEUTRAL_EXPRESSION = 'a calm, neutral expression with a relaxed mouth';
 const IMAGE_EXT = /\.(png|webp|jpe?g|svg|avif)$/i;
 
 // ---------- arguments ----------
@@ -89,6 +87,20 @@ async function main(): Promise<void> {
   const assetsPath = join(storyDir(storyId), 'assets.json');
   if (!existsSync(assetsPath)) throw new UserError(`No ${assetsPath}.`);
   const assets = JSON.parse(readFileSync(assetsPath, 'utf8')) as Assets;
+  const storyPath = join(storyDir(storyId), 'story.json');
+  const storyCharacters = (existsSync(storyPath) ? JSON.parse(readFileSync(storyPath, 'utf8')).characters : undefined) ?? {};
+  for (const id of Object.keys(assets.characters ?? {})) designs[id] = checkDesign(id, storyCharacters[id]);
+
+  // --show-prompt prints what would be sent, without ComfyUI.
+  const showPrompt = option('show-prompt')?.[0];
+  if (showPrompt) {
+    const [id, mood = BASE] = showPrompt.split('/');
+    if (!designs[id]) throw new UserError(`No character "${id}" in assets.json.`);
+    const closes = blinkOf(mood);
+    if (!closes && mood !== BASE && !designs[id].expressions?.[mood]) throw new UserError(`"${id}" has no expression "${mood}" in story.json.`);
+    console.log(characterPrompt(designs[id], faceText(id, mood), readStyle().style, assets.accent, mood === BASE));
+    return;
+  }
   const config = loadConfig();
   const reportJson = join(storyDir(storyId), 'art-report.json');
   const reportMd = join(storyDir(storyId), 'art-report.md');
@@ -129,15 +141,7 @@ async function main(): Promise<void> {
     const item = report.items[`${faceCheck}/${BASE}`];
     const a = item?.attempts.find((x) => x.n === item.chosen);
     if (!a) throw new UserError(`No base image for "${faceCheck}" yet.`);
-    const cut = readFileSync(a.file);
-    const { width, height } = await sharp(cut).metadata();
-    const ellipse = await faceRegion(cut);
-    write(join(dir, 'face.json'), JSON.stringify(ellipse)); // the oval the face method uses from now on
-    const raw = readFileSync(a.file.replace(/\.cut\.png$/, '.raw.png'));
-    const out = join(dir, 'face-check.png');
-    const eyesOut = join(dir, 'eye-check.png');
-    await sharp(raw).composite([{ input: await ellipseMask(width!, height!, ellipse), blend: 'screen' }]).toFile(out);
-    await sharp(raw).composite([{ input: await ellipseMask(width!, height!, eyeBand(ellipse)), blend: 'screen' }]).toFile(eyesOut);
+    const [out, eyesOut] = await writeFaceCheck(dir, a.file);
     console.log(`Areas drawn in white over the base: ${out} (expressions), ${eyesOut} (blink)`);
     return;
   }
@@ -238,9 +242,20 @@ function randomSeed(): number {
 
 // ---------- items ----------
 
+/** Design blocks from story.json, per character in assets.json (loaded once in main). */
+const designs: Record<string, Design> = {};
+
+/** The expressions of a character besides neutral, from its design. */
+const moodsOf = (id: string) => Object.keys(designs[id]?.expressions ?? {}).filter((m) => m !== BASE);
+
+/** The face of one image: the mood's description, or closed eyes for a blink. */
+function faceText(id: string, mood: string): string {
+  return blinkOf(mood) ? CLOSED_EYES : designs[id].expressions?.[mood] ?? '';
+}
+
 /** The moods that get a blink version. */
-function blinkMoods(c: CharacterAssets): string[] {
-  const all = [BASE, ...Object.keys(c.expressions ?? {}).filter((m) => m !== BASE)];
+function blinkMoods(id: string, c: CharacterAssets): string[] {
+  const all = [BASE, ...moodsOf(id)];
   if (c.blink === true) return all;
   if (Array.isArray(c.blink)) return c.blink.filter((m) => all.includes(m));
   return [];
@@ -255,8 +270,7 @@ function blinkOf(name: string): string | undefined {
 }
 
 function characterItems(id: string, c: CharacterAssets): string[] {
-  const expressions = Object.keys(c.expressions ?? {}).filter((m) => m !== BASE);
-  return [`${id}/${BASE}`, ...expressions.map((m) => `${id}/${m}`), ...blinkMoods(c).map((m) => `${id}/${blinkName(m)}`)];
+  return [`${id}/${BASE}`, ...moodsOf(id).map((m) => `${id}/${m}`), ...blinkMoods(id, c).map((m) => `${id}/${blinkName(m)}`)];
 }
 
 /** The items that are drawn from this one and must follow it when it changes. */
@@ -336,7 +350,7 @@ function sourceImages(attempt: Attempt): { flat: Buffer; cut: Buffer } {
   return { flat: readFileSync(existsSync(flatFile) ? flatFile : rawFile), cut: readFileSync(attempt.file) };
 }
 
-const readEllipse = (storyId: string, id: string) => JSON.parse(readFileSync(join(workDir(storyId), id, 'face.json'), 'utf8')) as Ellipse;
+const readEllipse = (storyId: string, id: string) => JSON.parse(readFileSync(join(workDir(storyId), id, 'face.json'), 'utf8')) as Face;
 
 /** Makes one attempt of one item, puts it in the game and logs it. */
 async function generate(ctx: Ctx, item: string, n: number): Promise<void> {
@@ -352,13 +366,7 @@ async function generate(ctx: Ctx, item: string, n: number): Promise<void> {
     const [id, mood] = item.split('/');
     const c = assets.characters![id];
     const closes = blinkOf(mood); // the mood this blink closes the eyes of
-    const moodText = (m: string) => (m === BASE ? (c.base ?? NEUTRAL_EXPRESSION) : c.expressions![m]);
-    // A blink only asks for closed eyes: the mood text ("wide-eyed", …) would fight it, and brows and mouth stay the source's anyway.
-    const expression = closes ? CLOSED_EYES : moodText(mood);
-    const positive =
-      `${style.style}${accent} ${c.look} The character has ${expression}. ` +
-      'Shown from the knees up, standing upright and facing the viewer, centered in the frame, arms relaxed at the sides, ' +
-      'on a plain flat light gray background with nothing else in the image.';
+    const positive = characterPrompt(designs[id], faceText(id, mood), style.style, assets.accent, mood === BASE);
     const isBase = mood === BASE;
     // Blinks always redraw only the eyes of their own expression; expressions use the chosen method.
     const method = isBase ? 'text' : closes ? 'eyes' : ctx.method;
@@ -408,7 +416,8 @@ async function generate(ctx: Ctx, item: string, n: number): Promise<void> {
     }
     write(`${file}.cut.png`, cut);
     if (isBase) {
-      write(join(workDir(ctx.storyId), id, 'face.json'), JSON.stringify(await faceRegion(cut)));
+      const [check] = await writeFaceCheck(join(workDir(ctx.storyId), id), `${file}.cut.png`);
+      process.stdout.write(`(face check: ${check}) `);
       write(join(workDir(ctx.storyId), id, 'crop.json'), JSON.stringify(await contentBox(cut)));
     }
     await finishItem(ctx, item, file, cut);
@@ -432,6 +441,23 @@ async function generate(ctx: Ctx, item: string, n: number): Promise<void> {
   ctx.done.add(item);
   ctx.save();
   console.log(`done in ${seconds(start)}`);
+}
+
+/**
+ * Finds the face in a base image, saves it as face.json (what the face method and the blinks use)
+ * and draws the face oval and the eye band over the base, to check before the expressions are made.
+ */
+async function writeFaceCheck(dir: string, cutFile: string): Promise<[string, string]> {
+  const cut = readFileSync(cutFile);
+  const { width, height } = await sharp(cut).metadata();
+  const face = await faceRegion(cut);
+  write(join(dir, 'face.json'), JSON.stringify(face));
+  const raw = readFileSync(cutFile.replace(/\.cut\.png$/, '.raw.png'));
+  const out = join(dir, 'face-check.png');
+  const eyesOut = join(dir, 'eye-check.png');
+  await sharp(raw).composite([{ input: await ellipseMask(width!, height!, face), blend: 'screen' }]).toFile(out);
+  await sharp(raw).composite([{ input: await ellipseMask(width!, height!, eyeBand(face)), blend: 'screen' }]).toFile(eyesOut);
+  return [out, eyesOut];
 }
 
 /** Crops a character cut-out with the base's crop (so all images line up), and puts it in the game. */
@@ -505,9 +531,7 @@ async function doDraft(ctx: Ctx, count: number): Promise<void> {
   for (const name of names) {
     const c = assets.characters?.[name];
     const positive = c
-      ? `${style.style}${accent} ${c.look} The character has ${c.base ?? NEUTRAL_EXPRESSION}. ` +
-        'Shown from the knees up, standing upright and facing the viewer, centered in the frame, arms relaxed at the sides, ' +
-        'on a plain flat light gray background with nothing else in the image.'
+      ? characterPrompt(designs[name], faceText(name, BASE), style.style, assets.accent, true)
       : `${style.style}${accent} ${assets.backgrounds![name].prompt} A wide establishing shot of the empty place, with no people in it.`;
     const dir = join(workDir(ctx.storyId), 'drafts', name);
     const images: { seed: number; image: Buffer }[] = [];

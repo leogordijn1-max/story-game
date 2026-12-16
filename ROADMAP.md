@@ -202,15 +202,23 @@ Schrijf stories/test-story/story.json: 12 scenes, een keuze met effect, een keuz
 **Doel:** het voelt als een game in plaats van een webpagina.
 
 ```text
-Maak de presentatie van de story game. Sfeer: donker, filmisch, rustig. Bouw:
-- Een tekstvak met typewriter-effect; een klik maakt de regel meteen af, een tweede klik gaat door
-- Naam en kleur van de spreker, en een laag voor achtergrond en personage-afbeelding (placeholder als die ontbreekt)
-- Fade-overgangen tussen scenes, en keuzeknoppen die rustig infaden
-- Hoofdmenu (Continue, Stories, Settings) en een scherm om een verhaal te kiezen
-- Settings: tekstsnelheid, volume (voor later), lettergrootte
-- Automatisch opslaan per scene in localStorage, met Continue in het menu
-- Een layout die op een telefoon net zo goed werkt als op een pc
-Gebruik stories/test-story om alles te tonen.
+Bouw fase 2: de presentatie, als visual novel. Laat src/engine/ (runner, conditions, registry) zoveel mogelijk ongemoeid; vervang de kale player in src/ui/. Sfeer: donker, filmisch, rustig. Bouw:
+
+1. Een gelaagd scherm (zie ROADMAP.md, sectie Blauwdruk-formaat, "Lagen"):
+   - achtergrondlaag (scene.background); zolang er geen art is een nette placeholder: een kleurverloop met de naam van de achtergrond klein in de hoek
+   - personagelaag met plekken links, midden en rechts; een personage komt in beeld als hij voor het eerst spreekt en blijft staan tot de scene wisselt. Placeholder: een zacht silhouet in de kleur van het personage, met naam en huidige mood klein eronder, zodat fase 4 alleen plaatjes hoeft in te wisselen
+   - wie praat is iets lichter en groter, wie luistert iets donkerder
+   - een lege effectenlaag bovenop (voor regen, mist en licht in fase 4)
+   - het tekstvak onderin over het beeld heen
+2. Tekst: typewriter-effect; een klik of spatie maakt de regel meteen af, nog een klik gaat door. Naam van de spreker in zijn kleur; de verteller zonder naam, in cursief
+3. Keuzes die rustig infaden; fade-overgangen tussen scenes
+4. Hoofdmenu (Continue, Stories, Settings) en een bibliotheekscherm met alle verhalen uit listStoryIds(): titel, genres, geschatte speeltijd
+5. Settings: tekstsnelheid, lettergrootte, volume (voor later). Opgeslagen in localStorage
+6. Automatisch opslaan per verhaal bij elke scene: sceneId, stats, flags (een Set, dus omzetten naar array) en de module-state. Sla een versienummer mee op, zodat oude saves later niet stuk gaan. Continue in het menu gaat verder waar je was
+7. Een layout die op een telefoon net zo goed werkt als op een pc (staand en liggend)
+8. Houd de dev-regel met scene, stats en flags, maar dan als klein uitklapbaar paneel dat alleen in dev zichtbaar is
+
+Breid stories/test-story uit zodat 2 personages tegelijk in beeld staan en een scene een achtergrond heeft. Geen echte animaties zoals rennen; alleen fades, licht in- en uitbewegen en de highlight van wie praat.
 ```
 
 - [ ] Het typewriter-effect werkt en is over te slaan
@@ -223,13 +231,18 @@ Gebruik stories/test-story om alles te tonen.
 **Doel:** alle extra mechanics bestaan als losse modules, en een verhaal zet aan wat het nodig heeft.
 
 ```text
-Bouw de modules in src/modules/. Een verhaal zet ze aan via "modules" in story.json. Bouw:
-- timer: scenes met type "timed"; een balk die leegloopt, het scherm pulseert licht, en bij 0 volgt onTimeout. Voeg een setting "Relaxed timers" toe die de tijd verdubbelt.
-- stats: verborgen stats en flags (bestaat al in de engine; maak er een nette module van met een debug-weergave die alleen in dev mode zichtbaar is)
-- inventory: items krijgen en verliezen via effects, requires op items, en een klein inventory-icoon als de module aanstaat
-- relationships: per personage een waarde die effects kunnen aanpassen; personages kunnen in lines een andere tekst krijgen afhankelijk van de relatie
-- minigames: een systeem waarin een scene met type "minigame" een minigame start met onWin en onLose. Maak er twee: "quicktime" (op tijd op de juiste knop tikken) en "sequence" (een volgorde onthouden en nadoen).
-Breid stories/test-story uit met een scene per module.
+Bouw fase 3: de modules in src/modules/. Een verhaal zet ze aan via "modules" in story.json. Effects en voorwaarden registreren ze via de bestaande registry.
+
+Eerst de basis: een manier waarop modules ook in de player kunnen inhaken (bijv. een eigen scene-type afhandelen, iets in de HUD tonen, state opslaan), zodat player.ts niet volloopt met if-jes per module. Module-state gaat in GameState.modules en komt vanzelf mee in de save.
+
+Dan de modules:
+- timer: scenes met type "timed" en "seconds"; een balk die leegloopt, het scherm pulseert licht, en bij 0 volgt onTimeout. Een setting "Relaxed timers" verdubbelt de tijd
+- inventory: items krijgen en verliezen via effects (addItems, removeItems), een voorwaarde { "item": "key" }, en een klein inventory-icoon in de HUD als de module aanstaat
+- relationships: per personage een waarde die effects kunnen aanpassen, een voorwaarde op die waarde, en lines met een eigen requires, zodat een personage iets anders zegt afhankelijk van de relatie
+- minigames: een scene met type "minigame" start een minigame met onWin en onLose. Maak er twee: "quicktime" (op tijd op de juiste knop tikken) en "sequence" (een volgorde onthouden en nadoen)
+Hidden stats en flags bestaan al in de engine; daar hoeft niets bij.
+
+Breid stories/test-story uit met een scene per module, en laat de dev-paneel de module-state tonen.
 ```
 
 - [ ] De timer loopt af en kiest het juiste vervolg bij 0
@@ -438,18 +451,68 @@ In `story.json` krijgt elk personage een ontwerpblok dat ook de prompts voor de 
   "name": "Mara",
   "role": "main",
   "vibe": "warm but worn out; the one who stayed behind",
-  "look": "late twenties, practical oilskin coat a size too big, dark hair tied back carelessly, a few loose strands, sleeves rolled up",
+  "admirable": "she never leaves anyone behind, however tired she is",
+  "who": "a woman in her late twenties, a lighthouse keeper's daughter",
+  "proportion": "broad, strong shoulders and big, capable hands on a short frame",
+  "shape": { "form": "square", "where": "her blocky shoulders, the boxy coat and a square jaw" },
+  "clothing": [
+    "her father's oilskin coat, a size too big, patched at the elbows",
+    "a thick fisherman's sweater with the sleeves rolled up",
+    "salt-stained canvas trousers",
+    "rubber boots with one cracked toe"
+  ],
   "signature": "her father's brass keeper's whistle on a cord",
-  "palette": ["#2f4a5a", "#c9a25b", "#e8e1d3"],
-  "posture": "shoulders slightly forward, as if bracing against wind",
+  "contradiction": "a delicate silver hair clip shaped like a swallow, too fine for the rest of her",
+  "palette": { "main": "storm blue and oilskin yellow", "accent": "warm brass", "hex": ["#2f4a5a", "#c9a25b", "#e8e1d3"] },
+  "posture": "Shoulders slightly forward, as if bracing against wind.",
   "expression_range": "restrained: small tired smiles, worry shows in the eyes, rarely cries",
-  "expressions": ["neutral", "soft_smile", "worried", "tired", "stern", "shocked"]
+  "expressions": {
+    "neutral": "a steady, tired look",
+    "soft_smile": "a small tired smile",
+    "worried": "her brows drawn together, eyes searching",
+    "shocked": "her eyes wide, mouth open, shoulders pulled up"
+  }
 }
 ```
 
 - [ ] Elk hoofdpersonage heeft een vibe, een signatuur-detail en een eigen palet
 - [ ] Je zou de hoofdpersonages aan hun silhouet herkennen
 - [ ] Geen enkel personage voelt als een karikatuur
+
+### Wat personages aantrekkelijk maakt
+
+Na een eerste test (Nora: netjes, maar te gewoon om je aan te hechten) is de lat hoger gelegd. Character designers noemen steeds dezelfde bouwstenen: silhouet, kleurenpalet en overdrijving, waarbij overdrijving voor het vertellen het belangrijkst is. Lichaamshouding draagt meer emotie dan het gezicht, en kleding vertelt persoonlijkheid, rol en achtergrond voordat iemand iets zegt.
+
+- **Vormtaal.** Kies per personage een hoofdvorm: rond (vriendelijk, zacht, onschuldig), vierkant (stevig, betrouwbaar, koppig) of driehoek (scherp, gevaarlijk, energiek). Die vorm zit in lichaam, haar, kleding en gezicht.
+- **Overdrijf de vorm, niet het drama.** Duw proporties en houding: heel lang en dun, breed en zwaar, een grote jas, een opvallend kapsel. De emotie op het gezicht blijft echt en ingehouden, maar het lichaam vertelt het groot.
+- **Kleding als verhaal.** Elk outfit beantwoordt: wie is dit, waar komt hij vandaan, wat verbergt hij? Kies 3 of 4 specifieke stukken, met hun staat (versleten, te groot, net gekocht, gerepareerd) en één tegenstrijdigheid (een stoere jas met een kinderlijke button).
+- **Eigen silhouet en accentkleur** per hoofdpersonage, verschillend van de anderen in hetzelfde verhaal.
+- **Iets om naar te verlangen.** Spelers hechten aan personages die iets hebben wat ze bewonderen: lef, rust, humor, een talent. Geef elk hoofdpersonage zo’n eigenschap, en laat het zien in het ontwerp.
+- **Onderzoek per verhaal.** `/new-story` zoekt bij elk verhaal online naar referenties (mode, subculturen, beroepen, populaire personages in hetzelfde genre) en schrijft op welke keuzes hij daarom maakt. Nooit een bestaand personage kopiëren.
+
+### Prompt-opbouw voor personages
+
+Korte prompts geven saaie, gemiddelde personages. Elke personageprompt is daarom lang en specifiek, altijd in deze volgorde, in gewone Engelse zinnen:
+
+1. **Stijl** (vast per verhaal): tekenstijl, lijnen, kleurgebruik.
+2. **Wie:** leeftijd, postuur en de overdreven proportie.
+3. **Vormtaal:** rond, vierkant of driehoekig, en waar je dat ziet.
+4. **Kleding:** 3-4 stukken met hun staat, de signatuur en de tegenstrijdigheid.
+5. **Kleur:** hoofdkleur en accentkleur.
+6. **Houding en expressie:** lichaamstaal eerst, dan het gezicht.
+7. **Kader:** tot de knieën (zo staan personages in het spel), gecentreerd, effen lichtgrijze achtergrond. Niet wit: in deze stijl is huid wit getekend, en wit op wit snijdt slecht uit.
+
+```text
+Ink-drawn graphic novel illustration, bold confident linework, flat colors with heavy black shadows, one strong accent color.
+A wiry young mechanic in her early twenties, very tall and lanky with long arms and big hands, slightly hunched as if ducking under low doorways.
+Sharp, angular shape language: pointed elbows, a spiky asymmetrical haircut shaved on one side, a narrow face with a sharp chin.
+She wears oversized oil-stained overalls rolled down to the waist and tied by the sleeves, a cropped faded band t-shirt, heavy boots with mismatched laces, and a welding mask pushed up on her head. A small hand-knitted cat keychain hangs from her belt loop, the one soft thing about her.
+Mostly dusty grey and denim blue, with a bright safety-orange accent on her gloves and laces.
+She leans back on one leg with her arms crossed and a wrench in one hand, chin raised, a crooked half-smile that dares you to say something.
+Full body, centered, plain white background.
+```
+
+Bronnen: [StudioBinder – What is character design](https://www.studiobinder.com/blog/what-is-character-design/), [Shape language in animation (UAL)](https://zhuoxuanliblog.myblog.arts.ac.uk/?p=4), [Creative Bloq – Costumes for character designs](https://www.creativebloq.com/art/character-design/how-to-make-fabulously-fitting-costumes-for-character-designs), [Game Developer – Wishful identification](https://gamedeveloper.com/production/quest-for-the-ideal-self-wishful-identification-in-video-games).
 
 ## Risico's en tijdsinschatting
 

@@ -2,15 +2,8 @@
   "accent": "a soft rose pink",
   "characters": {
     "nora": {
-      "look": "A woman in her mid-forties who works as a museum curator. Auburn hair pinned up in a loose bun with a few strands falling loose, a long face with high cheekbones and tired, intelligent eyes. She wears a mauve knitted cardigan over a cream blouse, dark trousers, and a rose pink silk scarf tied at her neck. Her posture is straight and a little guarded.",
-      "base": "a calm, attentive neutral expression with her lips closed",
-      "expressions": {
-        "happy": "a small, warm smile and soft, kind eyes",
-        "sad": "a sad expression, her eyes lowered and the corners of her mouth turned down slightly",
-        "scared": "a frightened expression, her eyes wide open and eyebrows raised, lips slightly parted"
-      },
       "blink": true,
-      "seed": 852125430
+      "seed": 1168796567
     }
   },
   "backgrounds": {

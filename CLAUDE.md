@@ -37,6 +37,13 @@ Types live in `src/engine/types.ts`; `src/engine/validate.ts` checks every story
 
 How a module is built: `src/modules/<name>/engine.ts` (no DOM; registers effects, conditions, scene types and initial state via `src/engine/registry.ts`) and `ui.ts` (a player plugin from `src/ui/player/plugins.ts`: scene-type handler, HUD widget). Register new files in `src/modules/engine.ts` / `ui.ts`. Never add module-specific code to `player.ts` or the engine core. Test scenes live in the test room (`m000`) of test-story; `stories/test-minimal` has no modules.
 
+## Character design (ROADMAP "Personage-ontwerp")
+
+- Every character in story.json can carry a design block (types in `src/engine/types.ts`; the engine ignores it, the art tool uses it): `role` (main/side), `vibe`, `admirable`, `who`, `proportion`, `shape` (`{ "form": "round|square|triangle", "where": "…" }`), `clothing` (3–4 pieces with their state), `signature`, `contradiction`, `palette` (`{ "main", "accent", "hex" }`, colours in words), `posture`, `expression_range`, `expressions` (mood → body language, then face; `neutral` is the base).
+- Main characters need all of it: one shape language, one exaggerated proportion (exaggerate the shape, not the drama), something to admire, a clothing story (state of each piece, a signature, one contradiction), their own silhouette and accent colour.
+- Research references online per story (fashion, subcultures, professions, the genre) and note the choices; never copy an existing character.
+- Prompts are built in 7 parts, always in this order (`tools/art/prompt.ts`): style, who + proportion, shape language, clothing + signature + contradiction, colour, posture then expression, frame (knees up, plain light gray background; not white, because skin is drawn white in this style).
+
 ## Art (stories/<id>/art/)
 
 - Characters: `characters/<folder>/<mood>.png` (neutral, happy, sad, scared, angry, or any mood name), `<mood>_blink.png` per mood, `blink.png` for neutral. `<folder>` is the character id, or `"art"` on the character. Transparent background; the character stands at the bottom edge of the image. Formats: png, webp, jpg, svg, avif.
@@ -52,18 +59,18 @@ How a module is built: `src/modules/<name>/engine.ts` (no DOM; registers effects
 The text between the markers goes into every image prompt. Keep it in plain English sentences (the Anima model prefers sentences over tags). The story's accent color comes from `assets.json` (`"accent"`).
 
 <!-- art-style:start -->
-Style: A hand-drawn illustration with strong, confident ink lines and clean shapes. High contrast between light and shadow, with deep, rich darks. Cinematic lighting with a single clear light source and soft rim light. Muted, natural colors, so the one accent color stands out. Calm, grounded and slightly melancholic mood; no exaggerated anime proportions.
+Style: A hand-drawn illustration with strong, confident ink lines and clean shapes. High contrast between light and shadow, with deep, rich darks. Cinematic lighting with a single clear light source and soft rim light. Muted, natural colors, so the one accent color stands out. Calm, grounded and slightly melancholic mood. Faces stay natural, without anime features such as oversized eyes; body proportions may be pushed to tell who someone is.
 Negative: text, letters, watermark, signature, logo, frame, border, extra fingers, deformed hands, extra limbs, cropped face, cut-off head, blurry, oversaturated, chibi, 3d render, photo
 <!-- art-style:end -->
 
 ## Generating art (ComfyUI, local)
 
 - ComfyUI settings (address, node ids, sizes, denoise) live in `tools/comfy/config.json`; the workflow is `tools/comfy/character.json` (API format).
-- `npm run art -- <story> [--only <name>] [--turbo] [--force] [--method face|img2img|seed]` makes every missing image from `stories/<story>/assets.json`. Final images without `--turbo`.
+- `npm run art -- <story> [--only <name>] [--turbo] [--force] [--method face|img2img|seed]` makes every missing image listed in `stories/<story>/assets.json` (characters there only have `seed` and `blink`; their prompt comes from the design block in story.json). Final images without `--turbo`. `--show-prompt <char>[/<mood>]` prints the prompt without generating.
 - Concepts: `--draft [n]` (with `--only <name>` for one item) makes n quick turbo versions with random seeds in `.art-work/drafts/` plus a sheet with the seeds; game art and report stay untouched. `--use-seed <name> <seed>` puts a seed in assets.json for the final run.
 - Characters: a base image (neutral) first, then the expressions from that base, then the blinks, all cut with the same crop so they line up. `"blink": true` in assets.json makes a blink for neutral and every expression (`blink`, `happy_blink`, …); a list (`["neutral", "happy"]`) picks moods. Redoing an image redoes the images drawn from it.
 - Cut-out: BiRefNet in ComfyUI removes the background; then the background colour is taken out of the edge pixels and the mask shrinks and softens a little (`cutout` in config.json). `--recut [<char>]` cuts all saved attempts out again with the current settings, without ComfyUI. Review sheets: `sheet.png` (gray) and `sheet-dark.png` (black, shows light edges).
-- Expression methods: `face` (default) redraws only a soft oval around the face, so body, clothes and hair stay identical to the base; `img2img` redraws the whole image lightly; `seed` uses the base seed with a new prompt. A blink redraws only a band over the eyes of its own expression, so the rest of the face stays identical. `--face-check <char>` draws both areas over the base (`.art-work/<char>/face-check.png`, `eye-check.png`) and saves the oval the face method uses.
+- Expression methods: `face` (default) redraws only a soft oval around the face, so body, clothes and hair stay identical to the base; `img2img` redraws the whole image lightly; `seed` uses the base seed with a new prompt. A blink redraws only a band over the eyes of its own expression, so the rest of the face stays identical. The face (the light skin area in the top of the figure) and the eye line are found automatically when a base is made; `face-check.png` and `eye-check.png` in `.art-work/<char>/` show them: look at both before trusting the expressions. `--face-check <char>` makes them again.
 - If `npm run art` hangs without any output (npm on Windows sometimes does), run the same command as `node node_modules/tsx/dist/cli.mjs tools/generate-art.ts <args>`.
 - Self-check: after generating, look at every image (style, likeness to the base, hands, half faces, text). Then `--review <item> ok "<note>"` or `--retry <item> "<reason>"` (new seed, max 3 attempts), and `--pick <item> <n>` to choose the best after 3. Everything is logged in `stories/<story>/art-report.md`; attempts are kept in `stories/<story>/.art-work/` (not in git).
 

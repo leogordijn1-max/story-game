@@ -143,43 +143,103 @@ export async function contactSheet(images: Buffer[], height = 700, background = 
 }
 
 export interface Ellipse { cx: number; cy: number; rx: number; ry: number }
+/** The face oval, plus the line through the eyes and the face height (for the blink band). */
+export interface Face extends Ellipse { eyeY?: number; faceH?: number }
 
 /**
- * Estimates where the face is in a cut-out character (from its alpha): the head is the part above the
- * narrowest row (the neck) in the top half; the face is the lower part of the head, below the hairline.
+ * Finds the face in a cut-out character. In this art style skin is drawn light and almost colourless,
+ * so the face is the largest light, skin-coloured area in the top of the figure. A face is at most 1.45 times as tall as it is
+ * wide, which cuts off a neck or collar of the same colour. The eyes are the darkest band (most ink) inside the face, below its top.
  */
-export async function faceRegion(cutPng: Buffer): Promise<Ellipse> {
-  const { data, info } = await sharp(cutPng).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const rows: { y: number; left: number; right: number }[] = [];
-  for (let y = 0; y < info.height; y++) {
-    let left = -1, right = -1;
-    for (let x = 0; x < info.width; x++)
-      if (data[(y * info.width + x) * info.channels + 3] > 128) {
-        if (left < 0) left = x;
-        right = x;
+export async function faceRegion(cutPng: Buffer): Promise<Face> {
+  const full = await sharp(cutPng).metadata();
+  const scale = 4; // work at a quarter of the size: plenty for finding a face, and fast
+  const { data, info } = await sharp(cutPng).ensureAlpha().resize({ width: Math.round(full.width! / scale) }).raw().toBuffer({ resolveWithObject: true });
+  const { width: w, height: h, channels: ch } = info;
+  const px = (x: number, y: number) => (y * w + x) * ch;
+  let top = -1, bottom = -1;
+  for (let y = 0; y < h && top < 0; y++) for (let x = 0; x < w; x++) if (data[px(x, y) + 3] > 128) { top = y; break; }
+  for (let y = h - 1; y >= 0 && bottom < 0; y--) for (let x = 0; x < w; x++) if (data[px(x, y) + 3] > 128) { bottom = y; break; }
+  if (top < 0) throw new Error('The cut-out image is empty.');
+  const limit = top + Math.round((bottom - top) * 0.42);
+  const isSkin = (x: number, y: number) => {
+    const k = px(x, y);
+    if (data[k + 3] < 200) return false;
+    const r = data[k], g = data[k + 1], bl = data[k + 2];
+    const chroma = Math.max(r, g, bl) - Math.min(r, g, bl);
+    // light and nearly colourless (pale, inked skin), or light and warm (peach skin tones)
+    return 0.3 * r + 0.59 * g + 0.11 * bl > 160 && (chroma < 50 || (r >= g && g >= bl && chroma < 110));
+  };
+  // Largest connected light area above the limit.
+  const label = new Int32Array(w * h).fill(-1);
+  let best: { size: number; cells: number[] } = { size: 0, cells: [] };
+  for (let y = top; y <= limit; y++)
+    for (let x = 0; x < w; x++) {
+      if (label[y * w + x] !== -1 || !isSkin(x, y)) continue;
+      const cells: number[] = [];
+      const stack = [y * w + x];
+      label[y * w + x] = 1;
+      while (stack.length) {
+        const c = stack.pop()!;
+        cells.push(c);
+        const cx = c % w, cy = (c - cx) / w;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx < 0 || ny < top || nx >= w || ny > limit) continue;
+          const n = ny * w + nx;
+          if (label[n] === -1 && isSkin(nx, ny)) {
+            label[n] = 1;
+            stack.push(n);
+          }
+        }
       }
-    if (left >= 0) rows.push({ y, left, right });
+      if (cells.length > best.size) best = { size: cells.length, cells };
+    }
+  if (!best.size) throw new Error('No face found (no light skin area in the top of the figure).');
+  // Row extents of the area, top to bottom.
+  const rows = new Map<number, { l: number; r: number }>();
+  for (const c of best.cells) {
+    const x = c % w, y = (c - x) / w;
+    const row = rows.get(y);
+    if (!row) rows.set(y, { l: x, r: x });
+    else { row.l = Math.min(row.l, x); row.r = Math.max(row.r, x); }
   }
-  if (!rows.length) throw new Error('The cut-out image is empty.');
-  const top = rows[0].y;
-  const height = rows[rows.length - 1].y - top;
-  // The neck: the narrowest row between 8% and 40% of the figure's height.
-  const band = rows.filter((r) => r.y > top + height * 0.08 && r.y < top + height * 0.4);
-  const neck = band.reduce((a, b) => (b.right - b.left < a.right - a.left ? b : a), band[0]);
-  // Head width: the median width of the rows in the lower half of the head (ignores loose strands and buns).
-  const head = rows.filter((r) => r.y > top + (neck.y - top) * 0.45 && r.y < neck.y);
-  const widths = head.map((r) => r.right - r.left).sort((a, b) => a - b);
-  const centers = head.map((r) => (r.left + r.right) / 2).sort((a, b) => a - b);
-  const w = widths[Math.floor(widths.length / 2)];
-  const cx = centers[Math.floor(centers.length / 2)];
-  const headTop = top + (neck.y - top) * 0.2; // skip a bun or hair on top
-  // The narrowest row is usually the jaw (loose hair widens the neck), so the oval reaches down to it to include the mouth.
-  const cy = headTop + (neck.y - headTop) * 0.645; // top stays below the hairline, so the hair is not redrawn
-  return { cx, cy, rx: w * 0.42, ry: (neck.y - headTop) * 0.455 };
+  const ys = [...rows.keys()].sort((p, q) => p - q);
+  const faceTop = ys[0];
+  const widthOf = (y: number) => (rows.get(y) ? rows.get(y)!.r - rows.get(y)!.l + 1 : 0);
+  // Cheek to cheek: the widest row in the upper part (before a collar or shoulders can widen it).
+  const firstRows = ys.filter((y) => y - faceTop < (ys[ys.length - 1] - faceTop) * 0.6 + 1);
+  const faceW = Math.max(...firstRows.map(widthOf));
+  const chin = Math.min(ys[ys.length - 1], faceTop + Math.round(faceW * 1.45));
+  const used = ys.filter((y) => y <= chin).map((y) => ({ y, ...rows.get(y)! }));
+  const left = Math.min(...used.map((u) => u.l)), right = Math.max(...used.map((u) => u.r));
+  const faceH = chin - faceTop;
+  // Eye line: the band with the most dark ink inside each row's own face width (so hair beside the face does not count).
+  let eyeY = faceTop + faceH * 0.4, mostInk = -1;
+  const band = Math.max(1, Math.round(faceH * 0.05));
+  for (let y = Math.round(faceTop + faceH * 0.15); y < faceTop + faceH * 0.6; y++) {
+    let ink = 0;
+    for (let yy = y - band; yy <= y + band; yy++) {
+      const row = rows.get(yy);
+      if (!row) continue;
+      const inset = Math.round((row.r - row.l) * 0.08);
+      for (let x = row.l + inset; x <= row.r - inset; x++) {
+        const k = px(x, yy);
+        if (data[k + 3] > 200 && 0.3 * data[k] + 0.59 * data[k + 1] + 0.11 * data[k + 2] < 90) ink++;
+      }
+    }
+    if (ink > mostInk) { mostInk = ink; eyeY = y; }
+  }
+  const f = full.width! / w; // back to full size
+  const cx = ((left + right) / 2) * f, cy = (faceTop + faceH * 0.55) * f;
+  return { cx, cy, rx: (right - left) * 0.55 * f, ry: faceH * 0.58 * f, eyeY: eyeY * f, faceH: faceH * f };
 }
 
-/** A narrow band over the eyes inside the face oval: for the blink, so nose and mouth stay exactly the base. */
-export const eyeBand = (face: Ellipse): Ellipse => ({ cx: face.cx, cy: face.cy - face.ry * 0.12, rx: face.rx * 0.95, ry: face.ry * 0.19 });
+/** A narrow band over the eyes inside the face oval: for the blink, so brows, nose and mouth stay exactly the source. */
+export const eyeBand = (face: Face): Ellipse =>
+  face.eyeY !== undefined && face.faceH !== undefined
+    ? { cx: face.cx, cy: face.eyeY, rx: face.rx * 0.92, ry: face.faceH * 0.1 }
+    : { cx: face.cx, cy: face.cy - face.ry * 0.12, rx: face.rx * 0.95, ry: face.ry * 0.19 }; // faces found by the old method
 
 /** A soft white ellipse on black, as a PNG of the given size (an inpaint mask). */
 export async function ellipseMask(width: number, height: number, e: Ellipse, feather = 0.18): Promise<Buffer> {

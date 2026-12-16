@@ -12,7 +12,7 @@ import {
 } from './registry';
 import type { ValidateContext } from './registry';
 import type { Story } from './types';
-import { FX, POSITIONS, REACTIONS } from './types';
+import { FX, POSITIONS, REACTIONS, ROLES, SHAPES } from './types';
 
 /** Speaker id that never needs an entry in "characters". */
 export const NARRATOR = 'narrator';
@@ -77,6 +77,7 @@ export function validateStory(data: unknown): string[] {
     else {
       requireString(c, 'name', `characters.${id}`, err);
       if (c.art !== undefined && typeof c.art !== 'string') err(`characters.${id}.art`, 'must be a folder name (text)');
+      checkDesign(c, `characters.${id}`, err);
     }
   }
 
@@ -247,4 +248,31 @@ export class StoryError extends Error {
   constructor(message: string, readonly details: string[] = []) {
     super(message);
   }
+}
+
+/** The optional design block of a character: only types are checked here (the art tool checks completeness). */
+function checkDesign(c: Record<string, unknown>, path: string, err: (path: string, msg: string) => void): void {
+  const text = (key: string) => {
+    if (c[key] !== undefined && typeof c[key] !== 'string') err(`${path}.${key}`, 'must be text');
+  };
+  ['vibe', 'admirable', 'who', 'proportion', 'signature', 'contradiction', 'posture', 'expression_range'].forEach(text);
+  if (c.role !== undefined && !(ROLES as readonly unknown[]).includes(c.role)) err(`${path}.role`, `must be one of: ${ROLES.join(', ')}`);
+  if (c.shape !== undefined) {
+    const sh = c.shape;
+    if (!isObject(sh)) err(`${path}.shape`, 'must be { "form": "round" | "square" | "triangle", "where": "…" }');
+    else {
+      if (!(SHAPES as readonly unknown[]).includes(sh.form)) err(`${path}.shape.form`, `must be one of: ${SHAPES.join(', ')}`);
+      if (typeof sh.where !== 'string') err(`${path}.shape.where`, 'must be text: where the shape shows (hair, shoulders, face, …)');
+    }
+  }
+  if (c.clothing !== undefined && (!Array.isArray(c.clothing) || c.clothing.some((x) => typeof x !== 'string')))
+    err(`${path}.clothing`, 'must be a list of texts (3–4 pieces, each with its state)');
+  if (c.palette !== undefined) {
+    const pa = c.palette;
+    if (!isObject(pa) || typeof pa.main !== 'string' || typeof pa.accent !== 'string') err(`${path}.palette`, 'must be { "main": "…", "accent": "…" } (colours in words)');
+    else if (pa.hex !== undefined && (!Array.isArray(pa.hex) || pa.hex.some((h) => typeof h !== 'string' || !/^#[0-9a-f]{3,8}$/i.test(h))))
+      err(`${path}.palette.hex`, 'must be a list of hex colours like "#2f4a5a"');
+  }
+  if (c.expressions !== undefined && (!isObject(c.expressions) || Object.values(c.expressions).some((x) => typeof x !== 'string')))
+    err(`${path}.expressions`, 'must be an object: mood → description (body language first, then the face)');
 }
