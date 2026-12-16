@@ -12,6 +12,8 @@ export interface Attempt {
   verdict?: 'ok' | 'rejected';
   note?: string;
   at: string;
+  /** For images drawn from another image (expressions, blinks): that item and its attempt. */
+  from?: { item: string; n: number };
 }
 
 export interface Item {
@@ -24,6 +26,8 @@ export interface Item {
 
 export interface Report {
   items: Record<string, Item>;
+  /** Notable changes, such as items started over after the method changed. */
+  log?: string[];
 }
 
 export function loadReport(path: string): Report {
@@ -46,6 +50,7 @@ export function saveReport(jsonPath: string, mdPath: string, storyId: string, re
       lines.push(`| ${name} | ${a.n}${mark} | ${a.seed} | ${a.method} | ${a.turbo ? 'yes' : 'no'} | ${a.verdict ?? 'not reviewed'} | ${a.note ?? ''} |`);
     }
   }
+  if (report.log?.length) lines.push('', '## Log', '', ...report.log.map((l) => `- ${l}`));
   const open = Object.entries(report.items).filter(([, i]) => i.attempts.some((a) => a.n === i.chosen && !a.verdict));
   if (open.length) lines.push('', `**Not reviewed yet:** ${open.map(([n]) => n).join(', ')}`);
   writeFileSync(mdPath, lines.join('\n') + '\n');

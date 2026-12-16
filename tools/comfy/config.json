@@ -27,12 +27,16 @@
     "method": "face",
     "faceDenoise": 0.72,
     "faceBlinkDenoise": 0.9,
-    "denoise": 0.55,
-    "blinkDenoise": 0.42
+    "denoise": 0.55
   },
   "backgroundRemoval": {
     "model": "birefnet.safetensors",
     "resolution": 1024
   },
-  "maxAttempts": 3
+  "cutout": {
+    "shrink": 1,
+    "feather": 0.7
+  },
+  "maxAttempts": 3,
+  "draftCount": 4
 }

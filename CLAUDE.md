@@ -44,8 +44,8 @@ How a module is built: `src/modules/<name>/engine.ts` (no DOM; registers effects
 - Missing art never breaks anything: an unknown mood shows neutral, no neutral shows a silhouette, no background shows a gradient. Art is found by file name; story.json needs no list.
 - Lines: `"react": "jump" | "shake"`; switching to a mood like scared/shocked jumps by itself. `"leave": ["sam"]` walks characters off after the line.
 - Scenes: `"fx": ["rain", "fog", "light", "dust", "lightning"]`; effects stay with the background until a new background or a new `fx` (`[]` clears).
-- Idle motion (breathing, blinking every 2–6 s, slight sway) is CSS in `src/ui/styles.css`; keep it calm. Sources and licenses of all art go in `credits.md`.
-- Art test page (dev only): `npm run dev`, open `/?dev=art`. It uses `public/test/packs/` (key 1) and `public/test/ai/` (key 2), same layout as above; key 3 toggles idle motion. `public/test/` is left out of the build.
+- Idle motion is CSS in `src/ui/styles.css`, tuned in one block at the top of the character section (`--idle-strength` scales it all): the upper body breathes (the image is drawn twice, legs still, upper body scaled from the waist), the whole character bobs a few px with the breath, sways around the feet, and dips slightly at the start of each spoken line. Tempos are random per character (`src/ui/art/character.ts`). Blinking every 2–6 s. Keep it calm. Sources and licenses of all art go in `credits.md`.
+- Art test page (dev only): `npm run dev`, open `/?dev=art`. It uses `public/test/packs/` (key 1) and `public/test/ai/` (key 2), same layout as above; key 3 toggles idle motion, key 4 shows the characters on black. `public/test/` is left out of the build.
 
 ## Art style (read by tools/generate-art.ts — edit freely after testing)
 
@@ -59,9 +59,11 @@ Negative: text, letters, watermark, signature, logo, frame, border, extra finger
 ## Generating art (ComfyUI, local)
 
 - ComfyUI settings (address, node ids, sizes, denoise) live in `tools/comfy/config.json`; the workflow is `tools/comfy/character.json` (API format).
-- `npm run art -- <story> [--only <name>] [--turbo] [--force] [--method face|img2img|seed]` makes every missing image from `stories/<story>/assets.json`. `--turbo` is for quick tests, without it for final images.
-- Characters: a base image (neutral) first, then the expressions and the blink version from that base, all cut with the same crop so they line up. Character backgrounds are removed with BiRefNet in ComfyUI.
-- Expression methods: `face` (default) redraws only a soft oval around the face, so body, clothes and hair stay identical to the base; `img2img` redraws the whole image lightly; `seed` uses the base seed with a new prompt. The blink redraws only a band over the eyes. `--face-check <char>` draws both areas over the base (`.art-work/<char>/face-check.png`, `eye-check.png`) and saves the oval the face method uses.
+- `npm run art -- <story> [--only <name>] [--turbo] [--force] [--method face|img2img|seed]` makes every missing image from `stories/<story>/assets.json`. Final images without `--turbo`.
+- Concepts: `--draft [n]` (with `--only <name>` for one item) makes n quick turbo versions with random seeds in `.art-work/drafts/` plus a sheet with the seeds; game art and report stay untouched. `--use-seed <name> <seed>` puts a seed in assets.json for the final run.
+- Characters: a base image (neutral) first, then the expressions from that base, then the blinks, all cut with the same crop so they line up. `"blink": true` in assets.json makes a blink for neutral and every expression (`blink`, `happy_blink`, …); a list (`["neutral", "happy"]`) picks moods. Redoing an image redoes the images drawn from it.
+- Cut-out: BiRefNet in ComfyUI removes the background; then the background colour is taken out of the edge pixels and the mask shrinks and softens a little (`cutout` in config.json). `--recut [<char>]` cuts all saved attempts out again with the current settings, without ComfyUI. Review sheets: `sheet.png` (gray) and `sheet-dark.png` (black, shows light edges).
+- Expression methods: `face` (default) redraws only a soft oval around the face, so body, clothes and hair stay identical to the base; `img2img` redraws the whole image lightly; `seed` uses the base seed with a new prompt. A blink redraws only a band over the eyes of its own expression, so the rest of the face stays identical. `--face-check <char>` draws both areas over the base (`.art-work/<char>/face-check.png`, `eye-check.png`) and saves the oval the face method uses.
 - If `npm run art` hangs without any output (npm on Windows sometimes does), run the same command as `node node_modules/tsx/dist/cli.mjs tools/generate-art.ts <args>`.
 - Self-check: after generating, look at every image (style, likeness to the base, hands, half faces, text). Then `--review <item> ok "<note>"` or `--retry <item> "<reason>"` (new seed, max 3 attempts), and `--pick <item> <n>` to choose the best after 3. Everything is logged in `stories/<story>/art-report.md`; attempts are kept in `stories/<story>/.art-work/` (not in git).
 

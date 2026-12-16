@@ -26,6 +26,7 @@
         { "text": "Relationships: talk to Nora", "next": "m030" },
         { "text": "Minigame: quicktime", "next": "m040" },
         { "text": "Minigame: sequence", "next": "m045" },
+        { "text": "Art: Nora's moods on black", "next": "m050" },
         { "text": "Back to the story", "next": "s002" }
       ]
     },
@@ -80,6 +81,19 @@
         { "text": "Take the postcard.", "next": "m000", "effects": { "addItems": ["postcard"] } },
         { "text": "Leave it.", "next": "m000" }
       ]
+    },
+    "m050": {
+      "background": "bg_black",
+      "fx": [],
+      "lines": [
+        { "text": "[TEST] Nora shows every mood on a black background. Stay a few seconds on each line: she blinks in every mood, and there is no light edge around her." },
+        { "speaker": "nora", "text": "This is how I look most nights.", "mood": "neutral" },
+        { "speaker": "nora", "text": "And this is me when the coffee machine works.", "mood": "happy" },
+        { "speaker": "nora", "text": "...and this is me when it doesn't.", "mood": "sad" },
+        { "speaker": "nora", "text": "What was that noise?", "mood": "scared" },
+        { "text": "[TEST] Every mood has its own blink: blink for neutral, happy_blink, sad_blink and scared_blink. Only the eyes change." }
+      ],
+      "next": "m000"
     },
     "m030": {
       "background": "bg_upper_gallery",

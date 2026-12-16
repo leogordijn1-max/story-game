@@ -67,6 +67,7 @@ export class Stage {
     }
     if (mood) c.setMood(mood);
     if (react) c.reactWith(react);
+    else c.nod(); // every spoken line starts with a small nod (the sprite skips it after a jump or while walking on)
   }
 
   leave(ids: readonly string[]): void {

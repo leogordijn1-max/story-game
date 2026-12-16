@@ -9,7 +9,7 @@ import { Stage } from '../player/stage';
 import { TextBox } from '../player/textbox';
 
 // Dev-only art test page (?dev=art): one scene from test-story with the art in public/test/packs/ (key 1)
-// or public/test/ai/ (key 2). Key 3 turns idle motion off and on. Click or space for the next line.
+// or public/test/ai/ (key 2). Key 3 turns idle motion off and on, key 4 puts the characters on black (to spot light edges). Click or space for the next line.
 
 const SCENE = 's007';
 const SETS = ['packs', 'ai'] as const;
@@ -39,6 +39,7 @@ export async function startArtTest(root: HTMLElement): Promise<void> {
     let lineIndex = 0;
     let speaker: string | null = null;
     const fx = new Set<Fx>();
+    let dark = false;
 
     const stage = new Stage(sets[0].index);
     const textbox = new TextBox();
@@ -81,7 +82,8 @@ export async function startArtTest(root: HTMLElement): Promise<void> {
       const set = sets[setIndex];
       bar.replaceChildren(
         row('Art', ...SETS.map((s, i) => toggle(`${i + 1} ${s}`, i === setIndex, () => switchSet(i))),
-          toggle(`3 idle ${idle ? 'on' : 'off'}`, idle, toggleIdle)),
+          toggle(`3 idle ${idle ? 'on' : 'off'}`, idle, toggleIdle),
+          toggle('4 on black', dark, toggleDark)),
         row('Mood', ...MOODS.map((m) => toggle(m, false, () => setMood(m)))),
         row('React', ...REACTIONS.map((r) => toggle(r, false, () => speaker && stageReact(r)))),
         row('Fx', ...FX.map((f) => toggle(f, fx.has(f), () => toggleFx(f)))),
@@ -96,6 +98,11 @@ export async function startArtTest(root: HTMLElement): Promise<void> {
     const switchSet = (i: number) => {
       setIndex = i;
       stage.setArt(sets[i].index);
+      renderBar();
+    };
+    const toggleDark = () => {
+      dark = !dark;
+      page.classList.toggle('art-test-dark', dark);
       renderBar();
     };
     const toggleIdle = () => {
@@ -121,6 +128,7 @@ export async function startArtTest(root: HTMLElement): Promise<void> {
       if (e.repeat) return;
       if (e.key === '1' || e.key === '2') switchSet(Number(e.key) - 1);
       else if (e.key === '3') toggleIdle();
+      else if (e.key === '4') toggleDark();
       else if (e.code === 'Space') {
         e.preventDefault();
         next();

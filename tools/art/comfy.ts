@@ -10,12 +10,17 @@ export interface ComfyConfig {
   nodes: Record<'positive' | 'negative' | 'sampler' | 'size' | 'turbo' | 'save' | 'vae' | 'decode', string>;
   character: { aspectRatio: string; megapixels: number; height: number };
   background: { aspectRatio: string; megapixels: number; width: number; height: number };
-  expressions: { method: Method; denoise: number; blinkDenoise: number; faceDenoise: number; faceBlinkDenoise: number };
+  /** Expressions: method and denoise. Blinks always redraw a band over the eyes, with faceBlinkDenoise. */
+  expressions: { method: Method; denoise: number; faceDenoise: number; faceBlinkDenoise: number };
   backgroundRemoval: { model: string; resolution: number };
+  /** Clean-up of the cut-out edge: shrink the mask (pixels) and soften it (blur in pixels). */
+  cutout: { shrink: number; feather: number };
   maxAttempts: number;
+  /** How many turbo concepts --draft makes per item. */
+  draftCount: number;
 }
 
-/** How expressions and the blink are made from the base: redraw only the face, the whole image, or the same seed. */
+/** How expressions are made from the base: redraw only the face, the whole image, or the same seed. */
 export type Method = 'face' | 'img2img' | 'seed';
 
 export type Workflow = Record<string, { class_type: string; inputs: Record<string, unknown>; _meta?: unknown }>;

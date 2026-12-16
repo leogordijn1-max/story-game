@@ -5,8 +5,11 @@
 //   npm run art -- <story> --review <item> ok|rejected "<note>"
 //   npm run art -- <story> --retry <item> "<reason>"       (new seed; max attempts from config)
 //   npm run art -- <story> --pick <item> <attempt>
+//   npm run art -- <story> --recut [<character>]           (cut out again from the saved attempts; no ComfyUI needed)
+//   npm run art -- <story> --draft [<count>] [--only <name>] (quick turbo concepts with random seeds, kept apart)
+//   npm run art -- <story> --use-seed <name> <seed>        (use a seed from the drafts for the final image)
 //
-// Items are "<character>/<mood>", "<character>/blink" or "<background name>".
+// Items are "<character>/<mood>", "<character>/blink" (neutral), "<character>/<mood>_blink" or "<background name>".
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -25,7 +28,8 @@ interface CharacterAssets {
   /** Expression of the base image (default: a calm, neutral expression). */
   base?: string;
   expressions?: Record<string, string>;
-  blink?: boolean;
+  /** true: a blink version of neutral and of every expression; or a list of moods ("neutral", "happy", …). */
+  blink?: boolean | string[];
 }
 
 interface Assets {
@@ -36,6 +40,9 @@ interface Assets {
 }
 
 const BASE = 'neutral';
+const CLOSED_EYES =
+  'both eyes closed in the middle of a blink: the eyelids are fully shut and drawn as two calm curved lines, with no pupils or eye whites showing';
+const OPEN_EYES_NEGATIVE = 'open eyes, pupils, irises, half-closed eyes';
 const NEUTRAL_EXPRESSION = 'a calm, neutral expression with a relaxed mouth';
 const IMAGE_EXT = /\.(png|webp|jpe?g|svg|avif)$/i;
 
@@ -135,6 +142,29 @@ async function main(): Promise<void> {
     return;
   }
 
+  // --use-seed only changes assets.json.
+  const useSeed = option('use-seed', 2);
+  if (useSeed) {
+    const [name, seedStr] = useSeed;
+    const seed = Number(seedStr);
+    if (!Number.isInteger(seed) || seed < 0) throw new UserError(`"${seedStr}" is not a seed (a whole number).`);
+    const target = assets.characters?.[name] ?? assets.backgrounds?.[name];
+    if (!target) throw new UserError(`Nothing called "${name}" in assets.json.`);
+    target.seed = seed;
+    writeFileSync(assetsPath, JSON.stringify(assets, null, 2) + '\n');
+    const has = assets.characters?.[name] ? existingImage(join(artDir(storyId), 'characters', name), BASE) : existingImage(join(artDir(storyId), 'backgrounds'), name);
+    console.log(`${name} now uses seed ${seed}. Make the final image: npm run art -- ${storyId} --only ${name}${has ? ' --force' : ''}`);
+    return;
+  }
+
+  // --recut works on the saved attempts only.
+  if (flag('recut')) {
+    const who = option('recut')?.[0];
+    await doRecut({ storyId, assets, config, report, save }, who && !who.startsWith('--') ? who : undefined);
+    save();
+    return;
+  }
+
   const comfy = new Comfy(config);
   await comfy.ensureRunning();
 
@@ -156,7 +186,14 @@ async function main(): Promise<void> {
     turbo: flag('turbo'),
     force: flag('force'),
     method: (option('method')?.[0] as Method) ?? config.expressions.method,
+    done: new Set(),
   };
+
+  const draft = argv.indexOf('--draft');
+  if (draft >= 0) {
+    const n = Number(argv[draft + 1]);
+    return doDraft(ctx, Number.isInteger(n) && n > 0 ? n : config.draftCount);
+  }
 
   const retry = option('retry', 2);
   if (retry) return doRetry(ctx, retry[0], retry[1] ?? '');
@@ -189,14 +226,46 @@ interface Ctx {
   turbo: boolean;
   force: boolean;
   method: Method;
+  /** Items made during this run (so dependants made along the way are not made twice). */
+  done: Set<string>;
 }
+
+type RecutCtx = Pick<Ctx, 'storyId' | 'assets' | 'config' | 'report' | 'save'>;
 
 function randomSeed(): number {
   return Math.floor(Math.random() * 2 ** 31);
 }
 
+// ---------- items ----------
+
+/** The moods that get a blink version. */
+function blinkMoods(c: CharacterAssets): string[] {
+  const all = [BASE, ...Object.keys(c.expressions ?? {}).filter((m) => m !== BASE)];
+  if (c.blink === true) return all;
+  if (Array.isArray(c.blink)) return c.blink.filter((m) => all.includes(m));
+  return [];
+}
+
+const blinkName = (mood: string) => (mood === BASE ? 'blink' : `${mood}_blink`);
+
+/** For a blink item name ("blink", "happy_blink"): the mood it closes the eyes of. */
+function blinkOf(name: string): string | undefined {
+  if (name === 'blink') return BASE;
+  return name.endsWith('_blink') ? name.slice(0, -'_blink'.length) : undefined;
+}
+
 function characterItems(id: string, c: CharacterAssets): string[] {
-  return [`${id}/${BASE}`, ...Object.keys(c.expressions ?? {}).filter((m) => m !== BASE).map((m) => `${id}/${m}`), ...(c.blink ? [`${id}/blink`] : [])];
+  const expressions = Object.keys(c.expressions ?? {}).filter((m) => m !== BASE);
+  return [`${id}/${BASE}`, ...expressions.map((m) => `${id}/${m}`), ...blinkMoods(c).map((m) => `${id}/${blinkName(m)}`)];
+}
+
+/** The items that are drawn from this one and must follow it when it changes. */
+function dependants(ctx: RecutCtx, item: string): string[] {
+  if (!item.includes('/')) return [];
+  const [id, mood] = item.split('/');
+  const all = characterItems(id, ctx.assets.characters![id]);
+  if (mood === BASE) return all.slice(1);
+  return blinkOf(mood) ? [] : all.filter((i) => i === `${id}/${mood}_blink`);
 }
 
 /** Where an item goes in the game's art folder. */
@@ -209,7 +278,15 @@ function targetPath(storyId: string, item: string, assets: Assets): string {
   return join(artDir(storyId), 'backgrounds', `${item}.webp`);
 }
 
+const chosenAttempt = (report: Report, item: string): Attempt | undefined => {
+  const it = report.items[item];
+  return it?.attempts.find((a) => a.n === it.chosen);
+};
+
+// ---------- generate, retry ----------
+
 async function generateIfMissing(ctx: Ctx, item: string): Promise<void> {
+  if (ctx.done.has(item)) return;
   const target = targetPath(ctx.storyId, item, ctx.assets);
   const dir = dirname(target);
   const base = item.split('/').pop()!;
@@ -219,14 +296,17 @@ async function generateIfMissing(ctx: Ctx, item: string): Promise<void> {
     return;
   }
   if (existing && !existing.endsWith('.webp')) rmSync(join(dir, existing)); // --force: the generated image replaces it
-  // A new base means the derived images must follow it.
-  if (item.endsWith(`/${BASE}`)) invalidateDerived(ctx, item.split('/')[0]);
   await generate(ctx, item, (ctx.report.items[item]?.attempts.length ?? 0) + 1);
+  await remakeDependants(ctx, item);
 }
 
-function invalidateDerived(ctx: Ctx, id: string): void {
-  for (const key of Object.keys(ctx.report.items))
-    if (key.startsWith(`${id}/`) && key !== `${id}/${BASE}`) delete ctx.report.items[key];
+/** Images drawn from `item` were made from its old version: start them over from the new one. */
+async function remakeDependants(ctx: Ctx, item: string): Promise<void> {
+  for (const d of dependants(ctx, item)) {
+    if (ctx.done.has(d)) continue;
+    delete ctx.report.items[d];
+    await generate(ctx, d, 1);
+  }
 }
 
 async function doRetry(ctx: Ctx, item: string, reason: string): Promise<void> {
@@ -244,15 +324,19 @@ async function doRetry(ctx: Ctx, item: string, reason: string): Promise<void> {
   }
   if (item.includes('/')) await ctx.comfy.ensureBackgroundRemoval();
   await generate(ctx, item, n);
-  if (item.endsWith(`/${BASE}`)) {
-    // The derived images were made from the old base: make them again from the new one.
-    const id = item.split('/')[0];
-    invalidateDerived(ctx, id);
-    for (const d of characterItems(id, ctx.assets.characters![id]).slice(1)) await generate(ctx, d, 1);
-  }
+  await remakeDependants(ctx, item);
   if (item.includes('/')) await writeSheet(ctx, item.split('/')[0]);
   ctx.save();
 }
+
+/** What a face or blink attempt is drawn from: the flat image (no transparency) and the clean cut-out. */
+function sourceImages(attempt: Attempt): { flat: Buffer; cut: Buffer } {
+  const flatFile = attempt.file.replace(/\.cut\.png$/, '.flat.png');
+  const rawFile = attempt.file.replace(/\.cut\.png$/, '.raw.png');
+  return { flat: readFileSync(existsSync(flatFile) ? flatFile : rawFile), cut: readFileSync(attempt.file) };
+}
+
+const readEllipse = (storyId: string, id: string) => JSON.parse(readFileSync(join(workDir(storyId), id, 'face.json'), 'utf8')) as Ellipse;
 
 /** Makes one attempt of one item, puts it in the game and logs it. */
 async function generate(ctx: Ctx, item: string, n: number): Promise<void> {
@@ -267,64 +351,68 @@ async function generate(ctx: Ctx, item: string, n: number): Promise<void> {
   if (item.includes('/')) {
     const [id, mood] = item.split('/');
     const c = assets.characters![id];
-    const expression = mood === BASE ? (c.base ?? NEUTRAL_EXPRESSION) : mood === 'blink' ? `${c.base ?? NEUTRAL_EXPRESSION}, but with both eyes closed in the middle of a blink: the eyelids are fully shut and drawn as two calm curved lines, with no pupils or eye whites showing` : c.expressions![mood];
+    const closes = blinkOf(mood); // the mood this blink closes the eyes of
+    const moodText = (m: string) => (m === BASE ? (c.base ?? NEUTRAL_EXPRESSION) : c.expressions![m]);
+    // A blink only asks for closed eyes: the mood text ("wide-eyed", …) would fight it, and brows and mouth stay the source's anyway.
+    const expression = closes ? CLOSED_EYES : moodText(mood);
     const positive =
       `${style.style}${accent} ${c.look} The character has ${expression}. ` +
       'Shown from the knees up, standing upright and facing the viewer, centered in the frame, arms relaxed at the sides, ' +
       'on a plain flat light gray background with nothing else in the image.';
     const isBase = mood === BASE;
-    const method = isBase ? 'text' : ctx.method;
+    // Blinks always redraw only the eyes of their own expression; expressions use the chosen method.
+    const method = isBase ? 'text' : closes ? 'eyes' : ctx.method;
     let init: { image: string; denoise: number; mask?: string } | undefined;
     let seed = c.seed! + offset;
-    let face: { baseRaw: Buffer; baseCut: Buffer; mask: Buffer } | undefined;
+    let inpaint: { flat: Buffer; cut: Buffer; mask: Buffer } | undefined;
+    let from: Attempt['from'];
     if (!isBase) {
-      const baseItem = ctx.report.items[`${id}/${BASE}`];
-      const baseAttempt = baseItem?.attempts.find((a) => a.n === baseItem.chosen);
-      if (!baseAttempt) throw new UserError(`Make the base image first: npm run art -- ${ctx.storyId} --only ${id}`);
-      const baseRaw = baseAttempt.file.replace(/\.cut\.png$/, '.raw.png');
-      if (method === 'face') {
-        // Redraw only a soft oval around the face (or the eyes); everything else stays the base, pixel for pixel.
-        const baseCut = readFileSync(baseAttempt.file);
-        const { width, height } = await sharp(baseCut).metadata();
-        const ellipse = JSON.parse(readFileSync(join(workDir(ctx.storyId), id, 'face.json'), 'utf8')) as Ellipse;
-        // The blink redraws only the eyes, so nose and mouth cannot flicker while blinking.
-        const mask = await ellipseMask(width!, height!, mood === 'blink' ? eyeBand(ellipse) : ellipse);
-        face = { baseRaw: readFileSync(baseRaw), baseCut, mask };
-        const image = await ctx.comfy.upload(face.baseRaw, `story-game-${ctx.storyId}-${id}-base.png`);
-        const maskName = await ctx.comfy.upload(mask, `story-game-${ctx.storyId}-${id}-${mood === 'blink' ? 'eyes' : 'face'}-mask.png`);
-        init = { image, mask: maskName, denoise: mood === 'blink' ? config.expressions.faceBlinkDenoise : config.expressions.faceDenoise };
-        seed = baseAttempt.seed + 1 + offset;
+      const fromItem = `${id}/${closes ?? BASE}`;
+      const src = chosenAttempt(ctx.report, fromItem);
+      if (!src) throw new UserError(`Make ${fromItem} first: npm run art -- ${ctx.storyId} --only ${fromItem}`);
+      from = { item: fromItem, n: src.n };
+      seed = src.seed + 1 + offset;
+      if (method === 'face' || method === 'eyes') {
+        // Redraw only a soft oval around the face (or a band over the eyes); everything else stays the source, pixel for pixel.
+        const source = sourceImages(src);
+        const { width, height } = await sharp(source.cut).metadata();
+        const ellipse = readEllipse(ctx.storyId, id);
+        const mask = await ellipseMask(width!, height!, method === 'eyes' ? eyeBand(ellipse) : ellipse);
+        inpaint = { ...source, mask };
+        const image = await ctx.comfy.upload(source.flat, `story-game-${ctx.storyId}-${id}-${closes ?? BASE}-source.png`);
+        const maskName = await ctx.comfy.upload(mask, `story-game-${ctx.storyId}-${id}-${method}-mask.png`);
+        init = { image, mask: maskName, denoise: method === 'eyes' ? config.expressions.faceBlinkDenoise : config.expressions.faceDenoise };
       } else if (method === 'img2img') {
-        const name = await ctx.comfy.upload(readFileSync(baseRaw), `story-game-${ctx.storyId}-${id}-base.png`);
-        init = { image: name, denoise: mood === 'blink' ? config.expressions.blinkDenoise : config.expressions.denoise };
-        seed = baseAttempt.seed + 1 + offset;
+        const name = await ctx.comfy.upload(sourceImages(src).flat, `story-game-${ctx.storyId}-${id}-base.png`);
+        init = { image: name, denoise: config.expressions.denoise };
       } else {
-        seed = baseAttempt.seed + offset; // same seed as the base, only the prompt differs
+        seed = src.seed + offset; // same seed as the base, only the prompt differs
       }
     }
     process.stdout.write(`  ${item} (attempt ${n}, ${method}${ctx.turbo ? ', turbo' : ''}, seed ${seed}) … `);
+    const negative = closes ? `${style.negative}, ${OPEN_EYES_NEGATIVE}` : style.negative;
     const out = await ctx.comfy.run(
-      buildWorkflow(config, { kind: 'character', positive, negative: mood === 'blink' ? `${style.negative}, open eyes, pupils, irises, half-closed eyes` : style.negative, seed, turbo: ctx.turbo, init, removeBackground: !face }),
-      face ? [SAVE_IMAGE] : [SAVE_IMAGE, SAVE_MASK],
+      buildWorkflow(config, { kind: 'character', positive, negative, seed, turbo: ctx.turbo, init, removeBackground: !inpaint }),
+      inpaint ? [SAVE_IMAGE] : [SAVE_IMAGE, SAVE_MASK],
     );
     write(`${file}.raw.png`, out[SAVE_IMAGE]);
     let cut: Buffer;
-    if (face) {
-      cut = await compositeFace(face.baseRaw, out[SAVE_IMAGE], face.mask, face.baseCut);
+    if (inpaint) {
+      write(`${file}.inpaint.png`, inpaint.mask);
+      const result = await compositeFace(inpaint.flat, inpaint.cut, out[SAVE_IMAGE], inpaint.mask);
+      cut = result.cut;
+      write(`${file}.flat.png`, result.flat);
     } else {
-      cut = await applyMask(out[SAVE_IMAGE], out[SAVE_MASK]);
       write(`${file}.mask.png`, out[SAVE_MASK]);
+      cut = await applyMask(out[SAVE_IMAGE], out[SAVE_MASK], config.cutout);
     }
     write(`${file}.cut.png`, cut);
-    if (isBase) write(join(workDir(ctx.storyId), id, 'face.json'), JSON.stringify(await faceRegion(cut)));
-    // All images of a character use the crop of the base, so expressions and blink line up exactly.
-    const cropFile = join(workDir(ctx.storyId), id, 'crop.json');
-    if (isBase) write(cropFile, JSON.stringify(await contentBox(cut)));
-    const box = JSON.parse(readFileSync(cropFile, 'utf8')) as Box;
-    const final = await finishCharacter(cut, box, config.character.height);
-    write(`${file}.final.webp`, final);
-    write(targetPath(ctx.storyId, item, assets), final);
-    attempt = { n, seed, method, turbo: ctx.turbo, file: `${file}.cut.png`, at: new Date().toISOString() };
+    if (isBase) {
+      write(join(workDir(ctx.storyId), id, 'face.json'), JSON.stringify(await faceRegion(cut)));
+      write(join(workDir(ctx.storyId), id, 'crop.json'), JSON.stringify(await contentBox(cut)));
+    }
+    await finishItem(ctx, item, file, cut);
+    attempt = { n, seed, method, turbo: ctx.turbo, file: `${file}.cut.png`, at: new Date().toISOString(), ...(from ? { from } : {}) };
   } else {
     const b = assets.backgrounds![item];
     const positive = `${style.style}${accent} ${b.prompt} A wide establishing shot of the empty place, with no people in it.`;
@@ -341,19 +429,135 @@ async function generate(ctx: Ctx, item: string, n: number): Promise<void> {
   const it = (ctx.report.items[item] ??= { attempts: [] });
   it.attempts.push(attempt);
   it.chosen = n;
+  ctx.done.add(item);
   ctx.save();
   console.log(`done in ${seconds(start)}`);
 }
 
-/** A contact sheet of a character's current images, for reviewing them side by side. */
-async function writeSheet(ctx: Ctx, id: string): Promise<void> {
+/** Crops a character cut-out with the base's crop (so all images line up), and puts it in the game. */
+async function finishItem(ctx: RecutCtx, item: string, file: string, cut: Buffer, inGame = true): Promise<void> {
+  const box = JSON.parse(readFileSync(join(workDir(ctx.storyId), item.split('/')[0], 'crop.json'), 'utf8')) as Box;
+  const final = await finishCharacter(cut, box, ctx.config.character.height);
+  write(`${file}.final.webp`, final);
+  if (inGame) write(targetPath(ctx.storyId, item, ctx.assets), final);
+}
+
+// ---------- recut ----------
+
+/**
+ * Cuts every saved attempt out again with the current cut-out settings, without ComfyUI:
+ * the base from its image and mask, expressions and blinks by putting their redrawn area over the new source again.
+ */
+async function doRecut(ctx: RecutCtx, only?: string): Promise<void> {
+  const ids = Object.keys(ctx.assets.characters ?? {}).filter((id) => !only || id === only);
+  if (!ids.length) throw new UserError(only ? `No character "${only}" in assets.json.` : 'assets.json lists no characters.');
+  for (const id of ids) {
+    for (const item of characterItems(id, ctx.assets.characters![id])) {
+      const it = ctx.report.items[item];
+      if (!it) continue;
+      for (const a of it.attempts) {
+        const file = a.file.replace(/\.cut\.png$/, '');
+        const raw = `${file}.raw.png`;
+        if (!existsSync(raw)) {
+          console.log(`  ${item} attempt ${a.n}: no saved image, skipped`);
+          continue;
+        }
+        let cut: Buffer;
+        // Inpainted attempts (face, eyes) are put over their source again; the others have their own background mask.
+        if (a.method !== 'face' && a.method !== 'eyes') {
+          if (!existsSync(`${file}.mask.png`)) {
+            console.log(`  ${item} attempt ${a.n}: no saved mask, skipped`);
+            continue;
+          }
+          cut = await applyMask(readFileSync(raw), readFileSync(`${file}.mask.png`), ctx.config.cutout);
+        } else {
+          const fromItem = a.from?.item ?? `${id}/${BASE}`;
+          const fromIt = ctx.report.items[fromItem];
+          const src = fromIt?.attempts.find((x) => x.n === (a.from?.n ?? fromIt.chosen));
+          const maskFile = `${file}.inpaint.png`;
+          if (!src || !existsSync(maskFile)) {
+            console.log(`  ${item} attempt ${a.n}: source or inpaint mask missing, skipped`);
+            continue;
+          }
+          const source = sourceImages(src);
+          const result = await compositeFace(source.flat, source.cut, readFileSync(raw), readFileSync(maskFile));
+          cut = result.cut;
+          write(`${file}.flat.png`, result.flat);
+        }
+        write(a.file, cut);
+        await finishItem(ctx, item, file, cut, a.n === it.chosen);
+        console.log(`  ${item} attempt ${a.n}: cut out again${a.n === it.chosen ? ' (in use)' : ''}`);
+      }
+    }
+    await writeSheet(ctx, id);
+  }
+}
+
+// ---------- drafts ----------
+
+/** Quick turbo concepts with random seeds, kept apart from the game art and the report. */
+async function doDraft(ctx: Ctx, count: number): Promise<void> {
+  const only = option('only')?.[0];
+  const names = [...Object.keys(ctx.assets.characters ?? {}), ...Object.keys(ctx.assets.backgrounds ?? {})].filter((n) => !only || n === only);
+  if (!names.length) throw new UserError(only ? `Nothing called "${only}" in assets.json.` : 'assets.json lists no characters or backgrounds.');
+  const { config, assets, style } = ctx;
+  const accent = assets.accent ? ` The only strong accent color in the image is ${assets.accent}.` : '';
+  for (const name of names) {
+    const c = assets.characters?.[name];
+    const positive = c
+      ? `${style.style}${accent} ${c.look} The character has ${c.base ?? NEUTRAL_EXPRESSION}. ` +
+        'Shown from the knees up, standing upright and facing the viewer, centered in the frame, arms relaxed at the sides, ' +
+        'on a plain flat light gray background with nothing else in the image.'
+      : `${style.style}${accent} ${assets.backgrounds![name].prompt} A wide establishing shot of the empty place, with no people in it.`;
+    const dir = join(workDir(ctx.storyId), 'drafts', name);
+    const images: { seed: number; image: Buffer }[] = [];
+    for (let i = 0; i < count; i++) {
+      const seed = randomSeed();
+      const start = Date.now();
+      process.stdout.write(`  draft ${name} ${i + 1}/${count} (turbo, seed ${seed}) … `);
+      const job = { kind: c ? ('character' as const) : ('background' as const), positive, negative: style.negative, seed, turbo: true, removeBackground: false };
+      const out = await ctx.comfy.run(buildWorkflow(config, job), [SAVE_IMAGE]);
+      write(join(dir, `${seed}.png`), out[SAVE_IMAGE]);
+      images.push({ seed, image: out[SAVE_IMAGE] });
+      console.log(`done in ${seconds(start)}`);
+    }
+    const sheet = join(workDir(ctx.storyId), 'drafts', `${name}.png`);
+    write(sheet, await labeledSheet(images, c ? 600 : 360));
+    console.log(`  sheet: ${sheet}`);
+  }
+  console.log(`\nLike one? npm run art -- ${ctx.storyId} --use-seed <name> <seed>, then make the final image without turbo.`);
+}
+
+/** Contact sheet with the seed written under every image. */
+async function labeledSheet(images: { seed: number; image: Buffer }[], height: number): Promise<Buffer> {
+  const labeled = await Promise.all(
+    images.map(async ({ seed, image }) => {
+      const scaled = await sharp(image).resize({ height }).png().toBuffer({ resolveWithObject: true });
+      const w = scaled.info.width;
+      const label = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="36"><rect width="100%" height="100%" fill="#202024"/><text x="${w / 2}" y="25" font-family="sans-serif" font-size="20" fill="#eee" text-anchor="middle">seed ${seed}</text></svg>`);
+      return sharp({ create: { width: w, height: height + 36, channels: 4, background: { r: 32, g: 32, b: 36, alpha: 1 } } })
+        .composite([{ input: scaled.data, left: 0, top: 0 }, { input: label, left: 0, top: height }])
+        .png()
+        .toBuffer();
+    }),
+  );
+  return contactSheet(labeled, height + 36);
+}
+
+// ---------- review sheets ----------
+
+/** Contact sheets of a character's current images, on gray and on black (light edges show up there). */
+async function writeSheet(ctx: RecutCtx, id: string): Promise<void> {
   const dir = join(artDir(ctx.storyId), 'characters', id);
   const items = characterItems(id, ctx.assets.characters![id]);
   const files = items.map((i) => join(dir, `${i.split('/')[1]}.webp`)).filter(existsSync);
   if (!files.length) return;
+  const images = files.map((f) => readFileSync(f));
   const sheet = join(workDir(ctx.storyId), id, 'sheet.png');
-  write(sheet, await contactSheet(files.map((f) => readFileSync(f))));
-  console.log(`  review sheet: ${sheet}`);
+  const dark = join(workDir(ctx.storyId), id, 'sheet-dark.png');
+  write(sheet, await contactSheet(images));
+  write(dark, await contactSheet(images, 700, { r: 0, g: 0, b: 0 }));
+  console.log(`  review sheets: ${sheet}, ${dark}`);
 }
 
 main().catch((e) => {
