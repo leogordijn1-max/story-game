@@ -1,0 +1,23 @@
+{
+  "id": "test-story",
+  "title": "Test Story",
+  "genres": ["test"],
+  "estimatedMinutes": 1,
+  "modules": [],
+  "state": { "stats": {}, "flags": [] },
+  "characters": {
+    "narrator": { "name": "", "voice": "narrator-calm" }
+  },
+  "start": "s001",
+  "scenes": {
+    "s001": {
+      "lines": [
+        { "speaker": "narrator", "text": "This is the test story. Every new feature gets a scene here." }
+      ],
+      "choices": [
+        { "text": "Finish.", "next": "e01" }
+      ]
+    },
+    "e01": { "ending": { "id": "done", "title": "The End", "tone": "neutral" } }
+  }
+}
