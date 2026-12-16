@@ -8,6 +8,8 @@ import { button, el, fadeMs, wait } from '../dom';
 import { renderError } from '../error';
 import type { Nav, Screen } from '../nav';
 import { DevPanel } from './devpanel';
+import { pluginsFor } from './plugins';
+import type { HudWidget, PlayerContext } from './plugins';
 import { Stage } from './stage';
 import { TextBox } from './textbox';
 
@@ -16,9 +18,10 @@ import { TextBox } from './textbox';
  * next:    last line shown; a click continues via scene.next
  * choices: choices are on screen
  * ending:  ending panel is on screen
+ * module:  a module's scene type is in charge (e.g. a minigame)
  * busy:    a scene transition is running
  */
-type Phase = 'line' | 'next' | 'choices' | 'ending' | 'busy';
+type Phase = 'line' | 'next' | 'choices' | 'ending' | 'module' | 'busy';
 
 export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Screen {
   const runner = new StoryRunner(story);
@@ -31,13 +34,46 @@ export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Scr
   const dev = import.meta.env.DEV ? new DevPanel() : null;
 
   const menuButton = button('Menu', () => nav.menu(), 'menu-button');
-  ui.append(textbox.el, choices, menuButton);
+  const hud = el('div', 'hud');
+  ui.append(textbox.el, choices, menuButton, hud);
   if (dev) ui.append(dev.el);
   root.append(stage.el, ui, fade);
 
   let phase: Phase = 'busy';
   let background = save?.background;
   let ending: HTMLElement | null = null;
+  /** Cleanup of the module that handles the current scene, if any. */
+  let sceneCleanup: (() => void) | void = undefined;
+
+  // ---- modules ----
+
+  const plugins = pluginsFor(story);
+  const ctx: PlayerContext = {
+    runner,
+    story,
+    ui,
+    fx: stage.fxLayer,
+    choicesEl: choices,
+    settings: getSettings,
+    showChoices: () => {
+      const list = runner.visibleChoices();
+      if (list.length) showChoices(list);
+      return list.length;
+    },
+    go: (sceneId) => void go(() => runner.jump(sceneId)),
+  };
+  const widgets: HudWidget[] = [];
+  for (const p of plugins) {
+    const w = p.hud?.(ctx);
+    if (w) {
+      widgets.push(w);
+      hud.append(w.el);
+    }
+  }
+  const sceneHandler = (type: string | undefined) => {
+    for (const p of plugins) if (type && p.sceneTypes?.[type]) return p.sceneTypes[type];
+    return undefined;
+  };
 
   // ---- scene flow ----
 
@@ -50,6 +86,7 @@ export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Scr
     ending?.remove();
     ending = null;
     textbox.el.hidden = runner.lines.length === 0;
+    for (const w of widgets) w.update(runner.state);
 
     if (scene.ending) clearSave(story.id);
     else writeSave({ ...runner.snapshot(), storyId: story.id, background });
@@ -77,11 +114,22 @@ export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Scr
     const scene = runner.scene;
     updateDev();
     if (scene.ending) return showEnding(scene.ending);
+    const handler = sceneHandler(scene.type);
+    if (scene.type && !handler) throw new Error(`Scene "${runner.sceneId}": no module handles type "${scene.type}".`);
+    if (handler) {
+      phase = 'module';
+      textbox.hideHint();
+      sceneCleanup = handler.afterLines(ctx);
+      return;
+    }
     const list = runner.visibleChoices();
     if (list.length) return showChoices(list);
     if (scene.next === undefined)
       throw new Error(`Scene "${runner.sceneId}": every choice is hidden by "requires", so the player is stuck.`);
-    if (!runner.lines.length) return void go(() => runner.continue());
+    if (!runner.lines.length) {
+      phase = 'next'; // a scene without lines continues straight away
+      return void setTimeout(() => void go(() => runner.continue()));
+    }
     phase = 'next';
     textbox.showHint();
   }
@@ -100,8 +148,10 @@ export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Scr
 
   /** Fade to black, change scene, fade back in. */
   async function go(action: () => void): Promise<void> {
+    if (phase === 'busy') return;
     phase = 'busy';
     textbox.stop();
+    runCleanup();
     fade.classList.add('on');
     await wait(fadeMs());
     if (!safe(() => {
@@ -156,6 +206,7 @@ export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Scr
     } catch (e) {
       phase = 'busy';
       textbox.stop();
+      runCleanup();
       const panel = el('div', 'page error-page player-error');
       renderError(panel, e);
       panel.append(button('Main menu', () => nav.menu()));
@@ -164,8 +215,14 @@ export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Scr
     }
   }
 
+  function runCleanup(): void {
+    const fn = sceneCleanup;
+    sceneCleanup = undefined;
+    fn?.();
+  }
+
   function updateDev(): void {
-    dev?.update(runner, background);
+    dev?.update(runner, background, plugins);
   }
 
   const onClick = (e: MouseEvent) => {
@@ -209,6 +266,8 @@ export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Scr
     el: root,
     destroy() {
       textbox.stop();
+      runCleanup();
+      for (const w of widgets) w.destroy?.();
       document.removeEventListener('keydown', onKey);
     },
   };

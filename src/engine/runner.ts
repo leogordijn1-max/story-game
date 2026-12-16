@@ -1,4 +1,5 @@
 import { applyEffects, checkCondition, resolveNext } from './conditions';
+import { getModuleRule } from './registry';
 import type { Choice, GameState, Line, Scene, Story } from './types';
 
 /** Plain-JSON copy of the runner state, for saving. */
@@ -14,6 +15,7 @@ export class StoryRunner {
   state!: GameState;
   sceneId!: string;
   lineIndex = 0;
+  private visibleLines: Line[] = [];
 
   constructor(readonly story: Story) {
     this.restart();
@@ -25,6 +27,7 @@ export class StoryRunner {
       flags: new Set(this.story.state?.flags ?? []),
       modules: {},
     };
+    this.initModules();
     this.enter(this.story.start);
   }
 
@@ -47,15 +50,29 @@ export class StoryRunner {
       flags: new Set((snap.flags ?? []).filter((f) => typeof f === 'string')),
       modules: structuredClone(snap.modules ?? {}),
     };
+    this.initModules(); // fills in state for modules the save doesn't have yet
     this.enter(snap.sceneId);
+  }
+
+  /** Jumps to a scene directly (used by modules: onTimeout, onWin, onLose). */
+  jump(sceneId: string): void {
+    this.enter(sceneId);
+  }
+
+  private initModules(): void {
+    for (const name of this.story.modules ?? []) {
+      const init = getModuleRule(name)?.init;
+      if (init && !(name in this.state.modules)) this.state.modules[name] = init(this.story);
+    }
   }
 
   get scene(): Scene {
     return this.story.scenes[this.sceneId];
   }
 
+  /** The scene's lines whose "requires" held when the scene started. */
   get lines(): Line[] {
-    return this.scene.lines ?? [];
+    return this.visibleLines;
   }
 
   get currentLine(): Line | undefined {
@@ -95,5 +112,6 @@ export class StoryRunner {
     if (!this.story.scenes[id]) throw new Error(`Scene "${id}" does not exist.`);
     this.sceneId = id;
     this.lineIndex = 0;
+    this.visibleLines = (this.scene.lines ?? []).filter((l) => !l.requires || checkCondition(l.requires, this.state));
   }
 }

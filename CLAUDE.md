@@ -25,6 +25,17 @@ Types live in `src/engine/types.ts`; `src/engine/validate.ts` checks every story
 - `background` carries over until a scene names another one.
 - A scene needs `choices`, `next` or `ending`. A scene without choices continues via its own `next`.
 - Stories are found automatically in `stories/*/story.json`; `?story=<id>` in the URL picks one.
+- Lines can have `requires` too: a line whose condition fails is skipped (checked when the scene starts).
+
+## Modules (turned on per story via `"modules"`)
+
+- **timer**: scene `"type": "timed"`, `"seconds"`, `"onTimeout"`, plus `choices`. The clock starts when the choices appear; the "Relaxed timers" setting doubles it.
+- **inventory**: declare items at the top of story.json: `"items": { "key": { "name": "...", "description": "..." } }`. Effects `addItems` / `removeItems` (lists); conditions `{ "item": "key" }`, `{ "notItem": "key" }`.
+- **relationships**: a hidden value per character (start with `"relationship": n` on the character, default 0). Effect `"relationships": { "nora": 1 }`; condition `{ "relationship": "nora", ">=": 2 }`. Combine with line `requires` for relationship-dependent dialogue.
+- **minigames**: scene `"type": "minigame"`, `"game": "quicktime" | "sequence"`, `"onWin"`, `"onLose"`. Options: quicktime `rounds` (3), `window` seconds (1.5); sequence `length` (4).
+- **stats**: built into the engine; may be listed but changes nothing.
+
+How a module is built: `src/modules/<name>/engine.ts` (no DOM; registers effects, conditions, scene types and initial state via `src/engine/registry.ts`) and `ui.ts` (a player plugin from `src/ui/player/plugins.ts`: scene-type handler, HUD widget). Register new files in `src/modules/engine.ts` / `ui.ts`. Never add module-specific code to `player.ts` or the engine core. Test scenes live in the test room (`m000`) of test-story; `stories/test-minimal` has no modules.
 
 ## Code layout notes
 

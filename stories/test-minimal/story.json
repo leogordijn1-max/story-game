@@ -1,0 +1,19 @@
+{
+  "id": "test-minimal",
+  "title": "Test: No Modules",
+  "genres": ["test"],
+  "estimatedMinutes": 1,
+  "modules": [],
+  "characters": {},
+  "start": "s001",
+  "scenes": {
+    "s001": {
+      "background": "bg_empty_room",
+      "lines": [
+        { "text": "[TEST] This story turns on no modules. Top right there must be no bag icon, or any other module icon." }
+      ],
+      "choices": [{ "text": "Checked.", "next": "e01" }]
+    },
+    "e01": { "ending": { "id": "checked", "title": "Nothing to See", "tone": "neutral" } }
+  }
+}

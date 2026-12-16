@@ -1,6 +1,7 @@
 import { loadStory } from './engine/load';
 import { readSave } from './save/saves';
 import { applySettings } from './save/settings';
+import './modules/ui';
 import { App } from './ui/app';
 import './ui/styles.css';
 

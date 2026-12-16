@@ -28,6 +28,8 @@ export interface Line {
   mood?: string;
   /** Where the speaker stands; if omitted the UI picks a free spot. */
   position?: Position;
+  /** The line is skipped unless this holds (checked when the scene starts). */
+  requires?: Condition;
 }
 
 export type Position = 'left' | 'center' | 'right';
@@ -83,6 +85,8 @@ export interface Story {
   characters: Record<string, Character>;
   start: string;
   scenes: Record<string, Scene>;
+  /** Story-level fields that belong to modules, e.g. "items" (inventory). */
+  [moduleField: string]: unknown;
 }
 
 /** Runtime state while playing. */

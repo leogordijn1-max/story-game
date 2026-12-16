@@ -19,6 +19,7 @@ export function createSettings(nav: Nav): Screen {
   form.append(
     segmented('Text speed', TEXT_SPEEDS, 'textSpeed', replay),
     segmented('Text size', FONT_SIZES, 'fontSize', replay),
+    toggleRow('Relaxed timers', 'relaxedTimers', 'Doubles the time for timed choices and minigames.'),
     volumeRow(),
   );
   root.append(header, form, preview.el);
@@ -47,6 +48,25 @@ function segmented<K extends 'textSpeed' | 'fontSize'>(
   });
   group.append(...buttons);
   row.append(el('span', 'setting-label', label), group);
+  return row;
+}
+
+function toggleRow(label: string, key: 'relaxedTimers', note: string): HTMLElement {
+  const row = el('div', 'setting');
+  const group = el('div', 'seg');
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', label);
+  const buttons = (['Off', 'On'] as const).map((text) => {
+    const value = text === 'On';
+    const b = button(text, () => {
+      updateSettings({ [key]: value });
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    }, 'seg-btn');
+    b.setAttribute('aria-pressed', String(getSettings()[key] === value));
+    return b;
+  });
+  group.append(...buttons);
+  row.append(el('span', 'setting-label', label), group, el('span', 'setting-note', note));
   return row;
 }
 

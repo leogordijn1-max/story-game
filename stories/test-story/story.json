@@ -2,15 +2,142 @@
   "id": "test-story",
   "title": "Test Story: The Night Shift",
   "genres": ["test", "mystery"],
-  "estimatedMinutes": 4,
-  "modules": [],
+  "estimatedMinutes": 8,
+  "modules": ["timer", "inventory", "relationships", "minigames"],
   "state": { "stats": { "courage": 0 }, "flags": [] },
   "characters": {
     "sam": { "name": "Sam", "color": "#7fb3d5", "voice": "male-dry" },
-    "nora": { "name": "Nora", "color": "#d39ac0", "voice": "female-low" }
+    "nora": { "name": "Nora", "color": "#d39ac0", "voice": "female-low", "relationship": 0 }
+  },
+  "items": {
+    "brass_key": { "name": "Brass key", "description": "Small and warm from the lamp. It smells of oil." },
+    "postcard": { "name": "Postcard from 1974", "description": "\"Wish you were here. — W.\"" }
   },
   "start": "s001",
   "scenes": {
+    "m000": {
+      "background": "bg_test_room",
+      "lines": [
+        { "text": "[TEST] Module test room. Every test comes back here. The bag icon top right is the inventory module." }
+      ],
+      "choices": [
+        { "text": "Timer: a timed choice", "next": "m010" },
+        { "text": "Inventory: find a key, open a door", "next": "m020" },
+        { "text": "Relationships: talk to Nora", "next": "m030" },
+        { "text": "Minigame: quicktime", "next": "m040" },
+        { "text": "Minigame: sequence", "next": "m045" },
+        { "text": "Back to the story", "next": "s002" }
+      ]
+    },
+    "m010": {
+      "type": "timed",
+      "seconds": 6,
+      "onTimeout": "m013",
+      "background": "bg_east_wing",
+      "lines": [
+        { "text": "The lights cut out. Something heavy tips toward you." },
+        { "text": "[TEST] 6 seconds (12 with Relaxed timers). Wait without choosing to see onTimeout." }
+      ],
+      "choices": [
+        { "text": "Jump aside.", "next": "m011" },
+        { "text": "Catch it.", "next": "m012" }
+      ]
+    },
+    "m011": { "lines": [{ "text": "You land hard on the marble, but whole." }], "next": "m000" },
+    "m012": { "lines": [{ "text": "It's heavier than it looks. Your arms hold. Barely." }], "next": "m000" },
+    "m013": {
+      "lines": [
+        { "text": "Too slow. The statue crashes down beside you. Dust everywhere." },
+        { "text": "[TEST] This is the onTimeout scene." }
+      ],
+      "next": "m000"
+    },
+    "m020": {
+      "background": "bg_main_hall",
+      "lines": [
+        { "text": "A brass key glints under a display case." },
+        { "text": "[TEST] Taking the key adds an item: watch the bag icon and the short notice." }
+      ],
+      "choices": [
+        { "text": "Take the key.", "next": "m021", "effects": { "addItems": ["brass_key"] } },
+        { "text": "Leave it.", "next": "m021" }
+      ]
+    },
+    "m021": {
+      "background": "bg_locked_door",
+      "lines": [
+        { "text": "A door marked STAFF ONLY. Locked." },
+        { "text": "[TEST] \"Unlock the door\" needs the brass key, and uses it up." }
+      ],
+      "choices": [
+        { "text": "Unlock the door.", "next": "m022", "requires": { "item": "brass_key" }, "effects": { "removeItems": ["brass_key"] } },
+        { "text": "Back to the test room.", "next": "m000" }
+      ]
+    },
+    "m022": {
+      "lines": [{ "text": "Behind the door: a broom, a bucket, and a postcard pinned to the wall." }],
+      "choices": [
+        { "text": "Take the postcard.", "next": "m000", "effects": { "addItems": ["postcard"] } },
+        { "text": "Leave it.", "next": "m000" }
+      ]
+    },
+    "m030": {
+      "background": "bg_upper_gallery",
+      "lines": [
+        { "speaker": "nora", "text": "You again. What do you want?", "mood": "stern" },
+        { "text": "[TEST] Kind answers raise Nora's relationship, rude ones lower it (see the dev panel). It adds up over visits." }
+      ],
+      "choices": [
+        { "text": "\"I brought you coffee.\"", "next": "m031", "effects": { "relationships": { "nora": 2 } } },
+        { "text": "\"Just doing my job.\"", "next": "m031" },
+        { "text": "\"Relax. It's a museum.\"", "next": "m031", "effects": { "relationships": { "nora": -1 } } }
+      ]
+    },
+    "m031": {
+      "lines": [
+        { "speaker": "nora", "text": "Thank you. Really. Nobody does that here.", "mood": "soft_smile", "requires": { "relationship": "nora", ">=": 2 } },
+        { "speaker": "nora", "text": "Fine. Don't touch anything.", "mood": "neutral", "requires": { "relationship": "nora", ">=": 0, "<": 2 } },
+        { "speaker": "nora", "text": "Then go be relaxed somewhere else.", "mood": "cold", "requires": { "relationship": "nora", "<": 0 } },
+        { "text": "[TEST] Nora said one of three lines, picked by the relationship. The first choice below only appears at relationship 2 or more." }
+      ],
+      "choices": [
+        { "text": "Ask her about the figure in uniform.", "next": "m032", "requires": { "relationship": "nora", ">=": 2 } },
+        { "text": "Back to the test room.", "next": "m000" }
+      ]
+    },
+    "m032": {
+      "lines": [{ "speaker": "nora", "text": "The old night keeper? He worked here in 1974. He never went home.", "mood": "worried" }],
+      "next": "m000"
+    },
+    "m040": {
+      "type": "minigame",
+      "game": "quicktime",
+      "rounds": 3,
+      "window": 1.5,
+      "onWin": "m041",
+      "onLose": "m042",
+      "background": "bg_main_hall",
+      "lines": [
+        { "text": "A display case starts to tip. Catch the falling pieces!" },
+        { "text": "[TEST] Tap the pad that lights up, three times (keys 1-3 work too). Relaxed timers doubles the time." }
+      ]
+    },
+    "m041": { "lines": [{ "text": "You catch every piece. Your heart is pounding." }, { "text": "[TEST] This is onWin." }], "next": "m000" },
+    "m042": { "lines": [{ "text": "A vase shatters. Well. It was probably a replica." }, { "text": "[TEST] This is onLose." }], "next": "m000" },
+    "m045": {
+      "type": "minigame",
+      "game": "sequence",
+      "length": 4,
+      "onWin": "m046",
+      "onLose": "m047",
+      "background": "bg_basement",
+      "lines": [
+        { "text": "The old vault has a keypad with four lights. It blinks a pattern." },
+        { "text": "[TEST] Watch the pattern, then repeat it (keys 1-4 work too)." }
+      ]
+    },
+    "m046": { "lines": [{ "text": "The vault clicks open. Inside: only dust." }, { "text": "[TEST] This is onWin." }], "next": "m000" },
+    "m047": { "lines": [{ "text": "The keypad buzzes and goes dark." }, { "text": "[TEST] This is onLose." }], "next": "m000" },
     "s001": {
       "background": "bg_museum_desk",
       "lines": [
@@ -22,7 +149,8 @@
       ],
       "choices": [
         { "text": "Take the flashlight.", "next": "s002", "effects": { "setFlags": ["has_flashlight"] } },
-        { "text": "Leave it. You know the way.", "next": "s002" }
+        { "text": "Leave it. You know the way.", "next": "s002" },
+        { "text": "[TEST] Module tests", "next": "m000" }
       ]
     },
     "s002": {

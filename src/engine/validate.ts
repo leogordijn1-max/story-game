@@ -1,5 +1,15 @@
 import './core-rules';
-import { conditionKeys, effectKeys, getConditionRule, getEffectRule, mainConditionKeys } from './registry';
+import {
+  conditionKeys,
+  effectKeys,
+  getConditionRule,
+  getEffectRule,
+  getModuleRule,
+  getSceneTypeRule,
+  mainConditionKeys,
+  moduleNames,
+  sceneTypeNames,
+} from './registry';
 import type { ValidateContext } from './registry';
 import type { Story } from './types';
 import { POSITIONS } from './types';
@@ -41,9 +51,22 @@ export function validateStory(data: unknown): string[] {
   }
 
   const modules = new Set(Array.isArray(data.modules) ? (data.modules as unknown[]).filter((m) => typeof m === 'string') : []);
+  for (const m of modules)
+    if (!getModuleRule(m)) err('story.modules', `unknown module "${m}". Known: ${moduleNames().join(', ')}`);
+
+  const scenes = isObject(data.scenes) ? data.scenes : null;
+  const sceneExists = (id: string) => !!scenes && Object.prototype.hasOwnProperty.call(scenes, id);
+  const checkTarget = (path: string, id: unknown) => {
+    if (typeof id !== 'string') err(path, 'must be a scene id (text)');
+    else if (!sceneExists(id)) err(path, `scene "${id}" does not exist`);
+  };
+
   const ctx: ValidateContext = {
     err,
     stats,
+    story: data,
+    modules,
+    checkTarget,
     checkCondition: (path, cond) => checkCondition(path, cond, ctx, modules),
   };
 
@@ -54,20 +77,15 @@ export function validateStory(data: unknown): string[] {
     else requireString(c, 'name', `characters.${id}`, err);
   }
 
-  const scenes = isObject(data.scenes) ? data.scenes : null;
+  for (const m of modules) getModuleRule(m)?.validateStory?.(ctx);
+
   if (!scenes) {
     err('story.scenes', 'must be an object');
     return errors;
   }
-  const sceneExists = (id: string) => Object.prototype.hasOwnProperty.call(scenes, id);
 
   if (typeof data.start === 'string' && !sceneExists(data.start))
     err('story.start', `scene "${data.start}" does not exist`);
-
-  const checkTarget = (path: string, id: unknown) => {
-    if (typeof id !== 'string') err(path, 'must be a scene id (text)');
-    else if (!sceneExists(id)) err(path, `scene "${id}" does not exist`);
-  };
 
   const checkNext = (path: string, next: unknown) => {
     if (typeof next === 'string') return checkTarget(path, next);
@@ -113,6 +131,7 @@ export function validateStory(data: unknown): string[] {
           err(`${lp}.position`, `must be one of: ${POSITIONS.join(', ')}`);
         if (characters && typeof line.speaker === 'string' && line.speaker !== NARRATOR && !(line.speaker in characters))
           err(`${lp}.speaker`, `character "${line.speaker}" is not in "characters"`);
+        if (line.requires !== undefined) ctx.checkCondition(`${lp}.requires`, line.requires);
       });
     }
 
@@ -130,11 +149,19 @@ export function validateStory(data: unknown): string[] {
 
     if (scene.next !== undefined) checkNext(`${sp}.next`, scene.next);
 
-    for (const key of ['onTimeout', 'onWin', 'onLose'] as const)
-      if (scene[key] !== undefined) checkTarget(`${sp}.${key}`, scene[key]);
+    let selfRouting = false;
+    if (typeof scene.type === 'string') {
+      const rule = getSceneTypeRule(scene.type);
+      if (!rule) err(`${sp}.type`, `unknown scene type "${scene.type}". Known: ${sceneTypeNames().join(', ') || 'none'}`);
+      else {
+        needsModule(rule.module, `type "${scene.type}"`, `${sp}.type`, ctx, modules);
+        rule.validate(scene, sp, ctx);
+        selfRouting = !!rule.selfRouting;
+      }
+    }
 
     const hasChoices = Array.isArray(scene.choices) && scene.choices.length > 0;
-    if (!scene.ending && !hasChoices && scene.next === undefined)
+    if (!selfRouting && !scene.ending && !hasChoices && scene.next === undefined)
       err(sp, 'needs "choices", "next" or "ending" (otherwise the player gets stuck)');
   }
 
@@ -158,7 +185,7 @@ function optionalStringArray(obj: Record<string, unknown>, key: string, path: st
 }
 
 function needsModule(module: string | undefined, key: string, path: string, ctx: ValidateContext, modules: Set<string>) {
-  if (module && !modules.has(module)) ctx.err(path, `"${key}" needs the module "${module}" in "modules"`);
+  if (module && !modules.has(module)) ctx.err(path, `${key.startsWith('type') ? key : `"${key}"`} needs the module "${module}" in "modules"`);
 }
 
 function checkCondition(path: string, cond: unknown, ctx: ValidateContext, modules: Set<string>): void {

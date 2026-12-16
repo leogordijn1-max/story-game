@@ -1,4 +1,4 @@
-import type { GameState } from './types';
+import type { GameState, Story } from './types';
 
 // Effects and conditions are looked up here by key. The engine core registers its own keys
 // (core-rules.ts); modules (src/modules/, phase 3) register theirs, without changing the core.
@@ -10,6 +10,26 @@ export interface ValidateContext {
   checkCondition(path: string, cond: unknown): void;
   /** Stat names declared in story.state.stats. */
   stats: Set<string>;
+  /** The raw story being validated (modules read their own fields from it). */
+  story: Record<string, unknown>;
+  /** Modules the story turns on. */
+  modules: Set<string>;
+  /** Report an error unless id is an existing scene. */
+  checkTarget(path: string, id: unknown): void;
+}
+
+export interface SceneTypeRule {
+  module?: string;
+  /** True if the scene leaves via its own targets (e.g. onWin/onLose), so it needs no choices/next. */
+  selfRouting?: boolean;
+  validate(scene: Record<string, unknown>, path: string, ctx: ValidateContext): void;
+}
+
+export interface ModuleRule {
+  /** Initial module state, stored in GameState.modules[<module>] and saved with the game. */
+  init?(story: Story): unknown;
+  /** Validates story-level fields that belong to this module. */
+  validateStory?(ctx: ValidateContext): void;
 }
 
 export interface EffectRule {
@@ -28,6 +48,23 @@ export interface ConditionRule {
 }
 
 const effects = new Map<string, EffectRule>();
+const sceneTypes = new Map<string, SceneTypeRule>();
+const moduleRules = new Map<string, ModuleRule>();
+
+export function registerModule(name: string, rule: ModuleRule = {}): void {
+  if (moduleRules.has(name)) throw new Error(`Module "${name}" is registered twice.`);
+  moduleRules.set(name, rule);
+}
+
+export function registerSceneType(type: string, rule: SceneTypeRule): void {
+  if (sceneTypes.has(type)) throw new Error(`Scene type "${type}" is registered twice.`);
+  sceneTypes.set(type, rule);
+}
+
+export const getModuleRule = (name: string) => moduleRules.get(name);
+export const moduleNames = () => [...moduleRules.keys()];
+export const getSceneTypeRule = (type: string) => sceneTypes.get(type);
+export const sceneTypeNames = () => [...sceneTypes.keys()];
 const conditions = new Map<string, ConditionRule>();
 
 export function registerEffect(key: string, rule: EffectRule): void {

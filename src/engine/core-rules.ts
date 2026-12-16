@@ -1,4 +1,4 @@
-import { registerCondition, registerEffect } from './registry';
+import { registerCondition, registerEffect, registerModule } from './registry';
 import type { ValidateContext } from './registry';
 
 // Core effect and condition keys. Stat numbers in "effects" are handled by the engine itself
@@ -30,33 +30,44 @@ registerCondition('notFlag', {
   check: (c, s) => !s.flags.has(c.notFlag as string),
 });
 
-const OPS = ['>=', '>', '<', '<=', '==', '!='] as const;
+// Stats and flags are built into the engine; "stats" may still be listed in "modules".
+registerModule('stats');
+
+/** Comparison keys usable next to a numeric condition, e.g. { "stat": "courage", ">=": 2 }. */
+export const COMPARE_OPS = ['>=', '>', '<', '<=', '==', '!='] as const;
+
+/** Validates the comparison keys of a numeric condition. */
+export function validateComparison(c: Record<string, unknown>, path: string, ctx: ValidateContext, example: string): void {
+  const ops = COMPARE_OPS.filter((op) => op in c);
+  if (ops.length === 0) ctx.err(path, `needs a comparison, e.g. ${example}`);
+  for (const op of ops) if (typeof c[op] !== 'number') ctx.err(`${path}.${op}`, 'must be a number');
+}
+
+/** True if value passes every comparison in c. */
+export function compare(value: number, c: Record<string, unknown>): boolean {
+  return COMPARE_OPS.every((op) => {
+    const t = c[op];
+    if (typeof t !== 'number') return true;
+    switch (op) {
+      case '>=': return value >= t;
+      case '>': return value > t;
+      case '<': return value < t;
+      case '<=': return value <= t;
+      case '==': return value === t;
+      case '!=': return value !== t;
+    }
+  });
+}
 
 registerCondition('stat', {
-  extraKeys: OPS,
+  extraKeys: COMPARE_OPS,
   validate(c, p, ctx) {
     if (typeof c.stat !== 'string') ctx.err(`${p}.stat`, 'must be text');
     else if (!ctx.stats.has(c.stat))
       ctx.err(`${p}.stat`, `stat "${c.stat}" is not declared in state.stats (${[...ctx.stats].join(', ') || 'none'})`);
-    const ops = OPS.filter((op) => op in c);
-    if (ops.length === 0) ctx.err(p, 'needs a comparison, e.g. { "stat": "courage", ">=": 2 }');
-    for (const op of ops) if (typeof c[op] !== 'number') ctx.err(`${p}.${op}`, 'must be a number');
+    validateComparison(c, p, ctx, '{ "stat": "courage", ">=": 2 }');
   },
-  check(c, s) {
-    const v = s.stats[c.stat as string] ?? 0;
-    return OPS.every((op) => {
-      const t = c[op];
-      if (typeof t !== 'number') return true;
-      switch (op) {
-        case '>=': return v >= t;
-        case '>': return v > t;
-        case '<': return v < t;
-        case '<=': return v <= t;
-        case '==': return v === t;
-        case '!=': return v !== t;
-      }
-    });
-  },
+  check: (c, s) => compare(s.stats[c.stat as string] ?? 0, c),
 });
 
 for (const key of ['all', 'any'] as const) {
