@@ -1,23 +1,118 @@
 {
   "id": "test-story",
-  "title": "Test Story",
-  "genres": ["test"],
-  "estimatedMinutes": 1,
+  "title": "Test Story: The Night Shift",
+  "genres": ["test", "mystery"],
+  "estimatedMinutes": 3,
   "modules": [],
-  "state": { "stats": {}, "flags": [] },
+  "state": { "stats": { "courage": 0 }, "flags": [] },
   "characters": {
-    "narrator": { "name": "", "voice": "narrator-calm" }
+    "sam": { "name": "Sam", "color": "#7fb3d5", "voice": "male-dry" },
+    "test": { "name": "TEST" }
   },
   "start": "s001",
   "scenes": {
     "s001": {
+      "background": "bg_museum_desk",
       "lines": [
-        { "speaker": "narrator", "text": "This is the test story. Every new feature gets a scene here." }
+        { "text": "Your first night shift at the city museum. The halls are dark." },
+        { "speaker": "sam", "text": "Radio check. You there, rookie?", "mood": "neutral" },
+        { "speaker": "narrator", "text": "A flashlight lies on the desk." },
+        { "speaker": "test", "text": "The first line had no speaker and the third uses \"narrator\"; neither is in characters, and both show without a name." },
+        { "speaker": "test", "text": "Lines appear one by one. The first choice sets the flag has_flashlight." }
       ],
       "choices": [
-        { "text": "Finish.", "next": "e01" }
+        { "text": "Take the flashlight.", "next": "s002", "effects": { "setFlags": ["has_flashlight"] } },
+        { "text": "Leave it. You know the way.", "next": "s002" }
       ]
     },
-    "e01": { "ending": { "id": "done", "title": "The End", "tone": "neutral" } }
+    "s002": {
+      "lines": [
+        { "speaker": "narrator", "text": "Somewhere in the east wing, something falls over." },
+        { "speaker": "test", "text": "Walking toward the sound adds +1 courage (an effect)." }
+      ],
+      "choices": [
+        { "text": "Walk toward the sound.", "next": "s003", "effects": { "courage": 1 } },
+        { "text": "Stay at your desk.", "next": "s004" }
+      ]
+    },
+    "s003": {
+      "lines": [
+        { "text": "The door to the Egyptian room stands open. It was locked an hour ago." },
+        { "speaker": "test", "text": "This scene has no choices; it continues via its own \"next\"." }
+      ],
+      "next": "s005"
+    },
+    "s004": {
+      "lines": [
+        { "speaker": "sam", "text": "You heard that too, right? Go check the stairs. I'm not paid enough." },
+        { "speaker": "narrator", "text": "You get up anyway." }
+      ],
+      "next": "s005"
+    },
+    "s005": {
+      "lines": [
+        { "speaker": "narrator", "text": "You reach the basement stairs. Below, total darkness." },
+        { "speaker": "test", "text": "\"Go down into the basement\" only appears if you took the flashlight (requires)." }
+      ],
+      "choices": [
+        { "text": "Go down into the basement.", "next": "s006", "requires": { "flag": "has_flashlight" } },
+        { "text": "Call Sam for backup.", "next": "s007" },
+        { "text": "Go back upstairs.", "next": "s008" }
+      ]
+    },
+    "s006": {
+      "lines": [
+        { "text": "Your flashlight finds an old ledger on a crate. The last entry is tonight's date." }
+      ],
+      "choices": [
+        { "text": "Read the ledger.", "next": "s009", "effects": { "courage": 1, "setFlags": ["read_ledger"] } },
+        { "text": "Leave it alone.", "next": "s009" }
+      ]
+    },
+    "s007": {
+      "lines": [
+        { "speaker": "sam", "text": "Backup? It's me. I'm the backup. Hold on." },
+        { "speaker": "narrator", "text": "The radio goes quiet. Sam never shows up." }
+      ],
+      "next": "s009"
+    },
+    "s008": {
+      "lines": [
+        { "text": "Upstairs, every display case is exactly as it was. Almost." }
+      ],
+      "next": "s009"
+    },
+    "s009": {
+      "lines": [
+        { "speaker": "narrator", "text": "At the end of the hall, a figure in old-fashioned uniform turns to face you." },
+        { "speaker": "test", "text": "Turning to run lowers courage by 1 (a negative effect)." }
+      ],
+      "choices": [
+        { "text": "Stand your ground.", "next": "s010" },
+        { "text": "Turn and run.", "next": "s010", "effects": { "courage": -1 } }
+      ]
+    },
+    "s010": {
+      "lines": [
+        { "speaker": "narrator", "text": "The figure speaks, in a voice like dust: \"Who keeps the night now?\"" },
+        { "speaker": "test", "text": "Conditional next: courage >= 1 leads to ending A, otherwise ending B." }
+      ],
+      "next": [
+        { "if": { "stat": "courage", ">=": 1 }, "go": "e01" },
+        { "go": "e02" }
+      ]
+    },
+    "e01": {
+      "lines": [
+        { "text": "You answer: \"I do.\" The figure nods, and is gone. The museum feels lighter." }
+      ],
+      "ending": { "id": "keeper", "title": "The Keeper of the Night", "tone": "bittersweet" }
+    },
+    "e02": {
+      "lines": [
+        { "text": "You don't answer. In the morning, the night shift job is posted again." }
+      ],
+      "ending": { "id": "gone", "title": "Gone by Morning", "tone": "dark" }
+    }
   }
 }
