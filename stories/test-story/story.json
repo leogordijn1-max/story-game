@@ -140,12 +140,13 @@
     "m047": { "lines": [{ "text": "The keypad buzzes and goes dark." }, { "text": "[TEST] This is onLose." }], "next": "m000" },
     "s001": {
       "background": "bg_museum_desk",
+      "fx": ["rain", "lightning"],
       "lines": [
         { "text": "Your first night shift at the city museum. The halls are dark." },
         { "speaker": "sam", "text": "Radio check. You there, rookie?", "mood": "neutral" },
         { "speaker": "narrator", "text": "A flashlight lies on the desk." },
         { "text": "[TEST] Line 1 had no speaker, line 3 uses \"narrator\": both italic, without a name, and nobody new on stage. Sam came on stage when he first spoke." },
-        { "text": "[TEST] This scene has a background (top right corner). The first choice sets the flag has_flashlight." }
+        { "text": "[TEST] This scene has a background (its name at the top) with rain and now and then lightning. The first choice sets the flag has_flashlight." }
       ],
       "choices": [
         { "text": "Take the flashlight.", "next": "s002", "effects": { "setFlags": ["has_flashlight"] } },
@@ -182,9 +183,10 @@
     },
     "s005": {
       "background": "bg_basement_stairs",
+      "fx": ["light"],
       "lines": [
         { "speaker": "narrator", "text": "You reach the basement stairs. Below, total darkness." },
-        { "text": "[TEST] \"Go down into the basement\" only appears if you took the flashlight. Pick \"Call Sam\" to see two characters together." }
+        { "text": "[TEST] Drawn background in 3 layers: move the mouse (or tilt your phone) and they shift a little. \"Go down into the basement\" only appears if you took the flashlight. Pick \"Call Sam\" for the drawn characters." }
       ],
       "choices": [
         { "text": "Go down into the basement.", "next": "s006", "requires": { "flag": "has_flashlight" } },
@@ -194,8 +196,10 @@
     },
     "s006": {
       "background": "bg_basement",
+      "fx": ["fog"],
       "lines": [
-        { "text": "Your flashlight finds an old ledger on a crate. The last entry is tonight's date." }
+        { "text": "Your flashlight finds an old ledger on a crate. The last entry is tonight's date." },
+        { "text": "[TEST] A drawn background from a single image, with fog drifting over it." }
       ],
       "choices": [
         { "text": "Read the ledger.", "next": "s009", "effects": { "courage": 1, "setFlags": ["read_ledger"] } },
@@ -204,19 +208,25 @@
     },
     "s007": {
       "lines": [
-        { "text": "[TEST] This scene sets no background, so the stairs from the previous scene stay." },
-        { "speaker": "sam", "text": "Backup? It's me. I'm the backup. Hold on.", "mood": "annoyed" },
+        { "text": "[TEST] This scene sets no background, so the stairs and their light from the previous scene stay." },
+        { "speaker": "sam", "text": "Backup? It's me. I'm the backup. Hold on.", "mood": "angry" },
         { "text": "Footsteps on the stairs. Sam isn't alone." },
-        { "speaker": "nora", "text": "I'm Nora. The curator. Nobody was supposed to be here tonight.", "mood": "stern" },
-        { "text": "[TEST] Two characters on stage: whoever speaks is lighter and larger, the other one darker. Narration dims both a little." },
-        { "speaker": "sam", "text": "She found the basement door open too.", "mood": "worried" },
-        { "speaker": "nora", "text": "Stay close. Both of you.", "mood": "worried", "position": "center" },
-        { "text": "[TEST] Nora moved to the center via \"position\". Their moods are shown under their names." }
+        { "speaker": "nora", "text": "I'm Nora. The curator. Nobody was supposed to be here tonight.", "mood": "neutral" },
+        { "text": "[TEST] Drawn characters: they breathe, blink and sway a little. Whoever speaks is lighter, the other one darker." },
+        { "speaker": "sam", "text": "She found the basement door open too.", "mood": "sad" },
+        { "text": "Below you, metal scrapes slowly over stone." },
+        { "speaker": "nora", "text": "What was that?", "mood": "scared", "react": "shake" },
+        { "speaker": "sam", "text": "...Probably the pipes.", "mood": "scared" },
+        { "text": "[TEST] Nora shook (\"react\": \"shake\"), Sam jumped (switching to the mood \"scared\" gives a small jump)." },
+        { "speaker": "sam", "text": "I'll check the stairs. Stay here.", "mood": "neutral", "leave": ["sam"] },
+        { "speaker": "nora", "text": "Be careful.", "mood": "stern", "position": "center" },
+        { "text": "[TEST] Sam walked off after his line (\"leave\") and Nora moved to the center. \"stern\" has no image of its own, so she shows neutral." }
       ],
       "next": "s009"
     },
     "s008": {
       "background": "bg_upper_gallery",
+      "fx": ["dust", "light"],
       "lines": [
         { "text": "Upstairs, every display case is exactly as it was. Almost." }
       ],

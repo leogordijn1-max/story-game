@@ -9,12 +9,16 @@ applySettings();
 
 const root = document.querySelector<HTMLElement>('#app');
 if (root) {
-  const app = new App(root);
+  const params = new URLSearchParams(location.search);
   // ?story=<id> jumps straight into a story (handy for testing).
-  const requested = new URLSearchParams(location.search).get('story');
-  if (requested) {
+  const requested = params.get('story');
+  if (import.meta.env.DEV && params.get('dev') === 'art') {
+    // Dev-only art test page; not part of the production build.
+    void import('./ui/dev/art-test').then((m) => m.startArtTest(root));
+  } else if (requested) {
+    const app = new App(root);
     loadStory(requested).then((story) => app.play(story, readSave(story.id)), app.error);
   } else {
-    app.menu();
+    new App(root).menu();
   }
 }

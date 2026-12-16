@@ -1,0 +1,199 @@
+{
+  "items": {
+    "nora/neutral": {
+      "attempts": [
+        {
+          "n": 1,
+          "seed": 852125430,
+          "method": "text",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a1.cut.png",
+          "at": "2026-12-16T17:17:23.617Z",
+          "verdict": "rejected",
+          "note": "Hair is almost black instead of auburn, and it looks grayer and flatter than the other images."
+        },
+        {
+          "n": 2,
+          "seed": 852133349,
+          "method": "text",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a2.cut.png",
+          "at": "2026-12-16T17:43:41.914Z",
+          "verdict": "ok",
+          "note": "Auburn hair in a bun, rose scarf, consistent style, clean cutout, hands fine, no text."
+        }
+      ],
+      "chosen": 2
+    },
+    "bg_museum_desk": {
+      "attempts": [
+        {
+          "n": 1,
+          "seed": 1226382748,
+          "method": "text",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\bg_museum_desk-a1.png",
+          "at": "2026-12-16T17:19:16.572Z",
+          "verdict": "ok",
+          "note": "Fits the style and has a calm museum mood, a bit light and inky, no text."
+        }
+      ],
+      "chosen": 1
+    },
+    "bg_upper_gallery": {
+      "attempts": [
+        {
+          "n": 1,
+          "seed": 419098885,
+          "method": "text",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\bg_upper_gallery-a1.png",
+          "at": "2026-12-16T17:19:48.044Z",
+          "verdict": "ok",
+          "note": "Strong cinematic depth and warm light, consistent style, no text."
+        }
+      ],
+      "chosen": 1
+    },
+    "nora/happy": {
+      "attempts": [
+        {
+          "n": 1,
+          "seed": 852133350,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy-a1.cut.png",
+          "at": "2026-12-16T17:44:02.324Z",
+          "verdict": "rejected",
+          "note": "The face oval left out the mouth (tool fix), made again with the larger oval."
+        },
+        {
+          "n": 2,
+          "seed": 852141269,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy-a2.cut.png",
+          "at": "2026-12-16T17:46:15.087Z",
+          "verdict": "rejected",
+          "note": "Orange hair patch on the forehead: the face oval reached into the hairline (tool fix)."
+        },
+        {
+          "n": 3,
+          "seed": 852149188,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy-a3.cut.png",
+          "at": "2026-12-16T17:53:00.344Z",
+          "verdict": "ok",
+          "note": "Warm small smile, body identical to the base, strong nose shadow fits the style."
+        }
+      ],
+      "chosen": 3
+    },
+    "nora/sad": {
+      "attempts": [
+        {
+          "n": 1,
+          "seed": 852133350,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad-a1.cut.png",
+          "at": "2026-12-16T17:44:21.832Z",
+          "verdict": "rejected",
+          "note": "The face oval left out the mouth (tool fix), made again with the larger oval."
+        },
+        {
+          "n": 2,
+          "seed": 852141269,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad-a2.cut.png",
+          "at": "2026-12-16T17:46:54.029Z",
+          "verdict": "rejected",
+          "note": "Orange hair patch on the forehead: the face oval reached into the hairline (tool fix)."
+        },
+        {
+          "n": 3,
+          "seed": 852149188,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad-a3.cut.png",
+          "at": "2026-12-16T17:53:20.093Z",
+          "verdict": "ok",
+          "note": "Clearly sad, body identical to the base."
+        }
+      ],
+      "chosen": 3
+    },
+    "nora/scared": {
+      "attempts": [
+        {
+          "n": 1,
+          "seed": 852133350,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\scared-a1.cut.png",
+          "at": "2026-12-16T17:44:41.366Z",
+          "verdict": "ok",
+          "note": "Picked attempt 1: wide eyes read clearly as scared, mouth is the base one. Attempt 3 looked like sad."
+        },
+        {
+          "n": 2,
+          "seed": 852141269,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\scared-a2.cut.png",
+          "at": "2026-12-16T17:47:32.849Z",
+          "verdict": "rejected",
+          "note": "Orange hair patch on the forehead: the face oval reached into the hairline (tool fix)."
+        },
+        {
+          "n": 3,
+          "seed": 852149188,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\scared-a3.cut.png",
+          "at": "2026-12-16T17:53:39.908Z",
+          "verdict": "rejected",
+          "note": "Reads as worried, almost the same as sad."
+        }
+      ],
+      "chosen": 1
+    },
+    "nora/blink": {
+      "attempts": [
+        {
+          "n": 1,
+          "seed": 852133350,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\blink-a1.cut.png",
+          "at": "2026-12-16T17:45:00.927Z",
+          "verdict": "ok",
+          "note": "Best of 3, still weak: eyes almost closed, but cheeks and nose differ slightly from neutral. The final eye band gave a clean blink in a test (4th attempt, over the limit)."
+        },
+        {
+          "n": 2,
+          "seed": 852141269,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\blink-a2.cut.png",
+          "at": "2026-12-16T17:48:10.711Z",
+          "verdict": "rejected",
+          "note": "Eyes only half closed, and nose and mouth differ from neutral, so the face flickers when blinking (tool fix: eye band only)."
+        },
+        {
+          "n": 3,
+          "seed": 852149188,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\blink-a3.cut.png",
+          "at": "2026-12-16T17:53:59.811Z",
+          "verdict": "rejected",
+          "note": "Eyes open with this seed."
+        }
+      ],
+      "chosen": 1
+    }
+  }
+}

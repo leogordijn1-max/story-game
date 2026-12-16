@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:8188",
+  "timeoutSeconds": 600,
+  "workflow": "tools/comfy/character.json",
+  "nodes": {
+    "positive": "90:77",
+    "negative": "90:75",
+    "sampler": "90:76",
+    "size": "91",
+    "turbo": "90:89",
+    "save": "46",
+    "vae": "90:72",
+    "decode": "90:73"
+  },
+  "character": {
+    "aspectRatio": "2:3 (Portrait Photo)",
+    "megapixels": 1,
+    "height": 1400
+  },
+  "background": {
+    "aspectRatio": "16:9 (Widescreen)",
+    "megapixels": 1.5,
+    "width": 1920,
+    "height": 1080
+  },
+  "expressions": {
+    "method": "face",
+    "faceDenoise": 0.72,
+    "faceBlinkDenoise": 0.9,
+    "denoise": 0.55,
+    "blinkDenoise": 0.42
+  },
+  "backgroundRemoval": {
+    "model": "birefnet.safetensors",
+    "resolution": 1024
+  },
+  "maxAttempts": 3
+}

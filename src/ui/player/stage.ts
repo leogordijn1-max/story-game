@@ -1,76 +1,81 @@
-import type { Position } from '../../engine/types';
+import type { Fx, Position, Reaction } from '../../engine/types';
+import type { ArtIndex } from '../art/art-index';
+import { BackgroundView } from '../art/background';
+import { CharacterSprite } from '../art/character';
+import type { CharacterInfo } from '../art/character';
+import { FxView } from '../art/fx';
 import { el } from '../dom';
 
-interface OnStage {
-  el: HTMLElement;
-  slot: Position;
-  mood: string;
-  moodEl: HTMLElement;
-}
-
 const AUTO_ORDER: Position[] = ['left', 'right', 'center'];
-const DEFAULT_COLOR = '#9aa0a6';
 
 /**
- * The layered picture: background, characters, effects (see ROADMAP.md, "Lagen").
- * Everything here is a placeholder until phase 4 swaps in drawn art.
+ * The layered picture (see ROADMAP.md, "Lagen"): background (drawn layers with parallax),
+ * characters (drawn or silhouettes), effects from code. Missing art always falls back to a placeholder.
  */
 export class Stage {
   readonly el = el('div', 'stage');
-  private bgLayer = el('div', 'layer layer-bg');
+  private background: BackgroundView;
   private charLayer = el('div', 'layer layer-chars');
-  /** Empty for now; rain, fog and light arrive in phase 4. */
+  /** Effects layer; modules may add classes to it (e.g. the timer's pulse). */
   readonly fxLayer = el('div', 'layer layer-fx');
-  private chars = new Map<string, OnStage>();
-  private bgName: string | undefined | null = null;
+  private fx = new FxView();
+  private chars = new Map<string, CharacterSprite>();
 
-  constructor() {
-    this.el.append(this.bgLayer, this.charLayer, this.fxLayer);
+  constructor(private art: ArtIndex) {
+    this.background = new BackgroundView(() => this.art);
+    this.fxLayer.append(this.fx.el);
+    this.el.append(this.background.el, this.charLayer, this.fxLayer);
+  }
+
+  /** Switches to another set of art and redraws what is on stage. */
+  setArt(art: ArtIndex): void {
+    this.art = art;
+    this.background.reload();
+    for (const c of this.chars.values()) c.reload();
   }
 
   setBackground(name: string | undefined): void {
-    if (name === this.bgName) return;
-    this.bgName = name;
-    const bg = el('div', 'bg bg-entering');
-    bg.style.background = name ? placeholderGradient(name) : 'radial-gradient(ellipse at 50% 40%, #16161c, #050507 75%)';
-    if (name) bg.append(el('span', 'bg-label', name));
-    this.bgLayer.append(bg);
-    void bg.offsetWidth;
-    bg.classList.remove('bg-entering');
-    // Remove older backgrounds once the new one has faded in.
-    setTimeout(() => {
-      while (this.bgLayer.firstChild && this.bgLayer.firstChild !== bg) this.bgLayer.firstChild.remove();
-    }, 1000);
+    this.background.set(name);
+  }
+
+  setFx(list: readonly Fx[]): void {
+    this.fx.set(list);
+  }
+
+  /** Idle motion (breathing, blinking, swaying) on or off. */
+  setIdle(on: boolean): void {
+    this.el.classList.toggle('idle-off', !on);
   }
 
   clearCharacters(): void {
+    for (const c of this.chars.values()) c.destroy();
     this.charLayer.replaceChildren();
     this.chars.clear();
     this.setSpeaking(null);
   }
 
-  /** Brings a character on stage (if not there yet), moves them if a position is given, and sets their mood. */
-  showCharacter(id: string, name: string, color: string | undefined, mood?: string, position?: Position): void {
-    let c = this.chars.get(id);
+  /** Brings a character on stage (if not there yet), moves them if a position is given, sets mood and reaction. */
+  showCharacter(info: CharacterInfo, mood?: string, position?: Position, react?: Reaction): void {
+    let c = this.chars.get(info.id);
     if (!c) {
-      const node = el('div', 'char char-entering');
-      node.style.setProperty('--c', color ?? DEFAULT_COLOR);
-      const label = el('div', 'char-label');
-      const moodEl = el('span', 'char-mood');
-      label.append(el('span', 'char-name', name), moodEl);
-      node.append(el('div', 'silhouette'), label);
-      c = { el: node, slot: position ?? this.freeSlot(), mood: 'neutral', moodEl };
-      this.chars.set(id, c);
-      this.charLayer.append(node);
-      node.dataset.slot = c.slot;
-      void node.offsetWidth;
-      node.classList.remove('char-entering');
+      c = new CharacterSprite(info, () => this.art, position ?? this.freeSlot());
+      this.chars.set(info.id, c);
+      this.charLayer.append(c.el);
+      c.enter();
     } else if (position && position !== c.slot) {
-      c.slot = position;
-      c.el.dataset.slot = position;
+      c.moveTo(position);
     }
-    if (mood) c.mood = mood;
-    c.moodEl.textContent = c.mood;
+    if (mood) c.setMood(mood);
+    if (react) c.reactWith(react);
+  }
+
+  leave(ids: readonly string[]): void {
+    for (const id of ids) {
+      const c = this.chars.get(id);
+      if (!c) continue;
+      this.chars.delete(id);
+      c.leave();
+    }
   }
 
   /** Highlights the speaker; null (narration) dims nobody in particular. */
@@ -79,16 +84,14 @@ export class Stage {
     this.charLayer.classList.toggle('has-speaker', id !== null && this.chars.has(id));
   }
 
+  destroy(): void {
+    this.clearCharacters();
+    this.background.destroy();
+    this.fx.destroy();
+  }
+
   private freeSlot(): Position {
     const used = new Set([...this.chars.values()].map((c) => c.slot));
     return AUTO_ORDER.find((s) => !used.has(s)) ?? 'center';
   }
-}
-
-/** A calm gradient whose hue comes from the background's name, so each place looks different. */
-function placeholderGradient(name: string): string {
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) | 0;
-  const hue = Math.abs(h) % 360;
-  return `radial-gradient(ellipse at 50% 30%, hsl(${hue} 30% 22%), hsl(${(hue + 35) % 360} 28% 9%) 70%, #050507)`;
 }

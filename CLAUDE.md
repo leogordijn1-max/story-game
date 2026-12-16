@@ -37,11 +37,39 @@ Types live in `src/engine/types.ts`; `src/engine/validate.ts` checks every story
 
 How a module is built: `src/modules/<name>/engine.ts` (no DOM; registers effects, conditions, scene types and initial state via `src/engine/registry.ts`) and `ui.ts` (a player plugin from `src/ui/player/plugins.ts`: scene-type handler, HUD widget). Register new files in `src/modules/engine.ts` / `ui.ts`. Never add module-specific code to `player.ts` or the engine core. Test scenes live in the test room (`m000`) of test-story; `stories/test-minimal` has no modules.
 
+## Art (stories/<id>/art/)
+
+- Characters: `characters/<folder>/<mood>.png` (neutral, happy, sad, scared, angry, or any mood name), `<mood>_blink.png` per mood, `blink.png` for neutral. `<folder>` is the character id, or `"art"` on the character. Transparent background; the character stands at the bottom edge of the image. Formats: png, webp, jpg, svg, avif.
+- Backgrounds: `backgrounds/<name>.png` (one image) or `backgrounds/<name>/sky.png, mid.png, front.png` (layers, back to front; they shift with the mouse or tilt).
+- Missing art never breaks anything: an unknown mood shows neutral, no neutral shows a silhouette, no background shows a gradient. Art is found by file name; story.json needs no list.
+- Lines: `"react": "jump" | "shake"`; switching to a mood like scared/shocked jumps by itself. `"leave": ["sam"]` walks characters off after the line.
+- Scenes: `"fx": ["rain", "fog", "light", "dust", "lightning"]`; effects stay with the background until a new background or a new `fx` (`[]` clears).
+- Idle motion (breathing, blinking every 2–6 s, slight sway) is CSS in `src/ui/styles.css`; keep it calm. Sources and licenses of all art go in `credits.md`.
+- Art test page (dev only): `npm run dev`, open `/?dev=art`. It uses `public/test/packs/` (key 1) and `public/test/ai/` (key 2), same layout as above; key 3 toggles idle motion. `public/test/` is left out of the build.
+
+## Art style (read by tools/generate-art.ts — edit freely after testing)
+
+The text between the markers goes into every image prompt. Keep it in plain English sentences (the Anima model prefers sentences over tags). The story's accent color comes from `assets.json` (`"accent"`).
+
+<!-- art-style:start -->
+Style: A hand-drawn illustration with strong, confident ink lines and clean shapes. High contrast between light and shadow, with deep, rich darks. Cinematic lighting with a single clear light source and soft rim light. Muted, natural colors, so the one accent color stands out. Calm, grounded and slightly melancholic mood; no exaggerated anime proportions.
+Negative: text, letters, watermark, signature, logo, frame, border, extra fingers, deformed hands, extra limbs, cropped face, cut-off head, blurry, oversaturated, chibi, 3d render, photo
+<!-- art-style:end -->
+
+## Generating art (ComfyUI, local)
+
+- ComfyUI settings (address, node ids, sizes, denoise) live in `tools/comfy/config.json`; the workflow is `tools/comfy/character.json` (API format).
+- `npm run art -- <story> [--only <name>] [--turbo] [--force] [--method face|img2img|seed]` makes every missing image from `stories/<story>/assets.json`. `--turbo` is for quick tests, without it for final images.
+- Characters: a base image (neutral) first, then the expressions and the blink version from that base, all cut with the same crop so they line up. Character backgrounds are removed with BiRefNet in ComfyUI.
+- Expression methods: `face` (default) redraws only a soft oval around the face, so body, clothes and hair stay identical to the base; `img2img` redraws the whole image lightly; `seed` uses the base seed with a new prompt. The blink redraws only a band over the eyes. `--face-check <char>` draws both areas over the base (`.art-work/<char>/face-check.png`, `eye-check.png`) and saves the oval the face method uses.
+- If `npm run art` hangs without any output (npm on Windows sometimes does), run the same command as `node node_modules/tsx/dist/cli.mjs tools/generate-art.ts <args>`.
+- Self-check: after generating, look at every image (style, likeness to the base, hands, half faces, text). Then `--review <item> ok "<note>"` or `--retry <item> "<reason>"` (new seed, max 3 attempts), and `--pick <item> <n>` to choose the best after 3. Everything is logged in `stories/<story>/art-report.md`; attempts are kept in `stories/<story>/.art-work/` (not in git).
+
 ## Code layout notes
 
 - `src/engine/` knows the format and the rules, never the screen. `src/ui/` draws it (`ui/player/`: stage layers, text box, dev panel). `src/save/` wraps localStorage (it may fail; never crash on it).
 - Saves (`src/save/saves.ts`) carry `version`. When the save shape changes, bump `SAVE_VERSION` and migrate old saves in `readSave`.
-- Placeholders stand in for art until phase 4: a gradient per background name, a silhouette per character in its color.
+- Art code lives in `src/ui/art/` (finding files, background with parallax, character sprite, effects).
 - The dev panel (top left in the player) only exists in `npm run dev`.
 
 ## Commands

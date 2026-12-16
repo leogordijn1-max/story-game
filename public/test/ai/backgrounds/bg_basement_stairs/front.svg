@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="pillar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050404"/><stop offset="1" stop-color="#1b1512"/></linearGradient>
+      <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050404"/><stop offset="1" stop-color="#1b1512"/></linearGradient></defs><rect x="0" y="0" width="170" height="1080" fill="url(#pillar)" />
+    <rect x="1770" y="0" width="150" height="1080" fill="url(#pillar)" />
+    <rect x="0" y="0" width="1920" height="64" fill="url(#beam)" />
+    <path d="M170 140 L1770 140" stroke="#15110f" stroke-width="18"/></svg>

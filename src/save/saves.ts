@@ -9,6 +9,8 @@ export interface SaveData extends Snapshot {
   storyId: string;
   /** The background on screen (it carries over between scenes). */
   background?: string;
+  /** The effects on screen (they carry over with the background). */
+  fx?: string[];
   savedAt: number;
 }
 

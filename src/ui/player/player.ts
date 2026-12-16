@@ -1,5 +1,6 @@
 import { StoryRunner } from '../../engine/runner';
-import type { Choice, Ending, Story } from '../../engine/types';
+import type { Choice, Ending, Fx, Story } from '../../engine/types';
+import { FX } from '../../engine/types';
 import { NARRATOR } from '../../engine/validate';
 import { clearSave, writeSave } from '../../save/saves';
 import type { SaveData } from '../../save/saves';
@@ -7,6 +8,7 @@ import { CHARS_PER_SECOND, getSettings } from '../../save/settings';
 import { button, el, fadeMs, wait } from '../dom';
 import { renderError } from '../error';
 import type { Nav, Screen } from '../nav';
+import { storyArtIndex } from '../art/art-index';
 import { DevPanel } from './devpanel';
 import { pluginsFor } from './plugins';
 import type { HudWidget, PlayerContext } from './plugins';
@@ -26,7 +28,7 @@ type Phase = 'line' | 'next' | 'choices' | 'ending' | 'module' | 'busy';
 export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Screen {
   const runner = new StoryRunner(story);
   const root = el('div', 'player');
-  const stage = new Stage();
+  const stage = new Stage(storyArtIndex(story.id));
   const textbox = new TextBox();
   const choices = el('div', 'choices');
   const ui = el('div', 'layer layer-ui');
@@ -41,6 +43,9 @@ export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Scr
 
   let phase: Phase = 'busy';
   let background = save?.background;
+  let fx: Fx[] = (save?.fx ?? []).filter((f): f is Fx => FX.includes(f as Fx));
+  /** Characters who leave once the current line is done. */
+  let pendingLeave: string[] = [];
   let ending: HTMLElement | null = null;
   /** Cleanup of the module that handles the current scene, if any. */
   let sceneCleanup: (() => void) | void = undefined;
@@ -79,9 +84,15 @@ export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Scr
 
   function enterScene(): void {
     const scene = runner.scene;
+    const previous = background;
     if (scene.background) background = scene.background;
+    // Effects belong to a place: they stay with the background unless the scene sets them.
+    if (scene.fx) fx = [...scene.fx];
+    else if (background !== previous) fx = [];
     stage.setBackground(background);
+    stage.setFx(fx);
     stage.clearCharacters();
+    pendingLeave = [];
     choices.replaceChildren();
     ending?.remove();
     ending = null;
@@ -89,17 +100,30 @@ export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Scr
     for (const w of widgets) w.update(runner.state);
 
     if (scene.ending) clearSave(story.id);
-    else writeSave({ ...runner.snapshot(), storyId: story.id, background });
+    else writeSave({ ...runner.snapshot(), storyId: story.id, background, fx });
 
     if (runner.lines.length) showLine();
     else afterLines();
   }
 
+  function applyLeave(): void {
+    if (pendingLeave.length) stage.leave(pendingLeave);
+    pendingLeave = [];
+  }
+
   function showLine(): void {
+    applyLeave();
     const line = runner.currentLine!;
     const id = line.speaker && line.speaker !== NARRATOR && story.characters[line.speaker] ? line.speaker : null;
     const character = id ? story.characters[id] : null;
-    if (id && character) stage.showCharacter(id, character.name, character.color, line.mood, line.position);
+    if (id && character)
+      stage.showCharacter(
+        { id, name: character.name, color: character.color, folder: character.art ?? id },
+        line.mood,
+        line.position,
+        line.react,
+      );
+    pendingLeave = line.leave ?? [];
     stage.setSpeaking(id);
     phase = 'line';
     updateDev();
@@ -111,6 +135,7 @@ export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Scr
   }
 
   function afterLines(): void {
+    applyLeave();
     const scene = runner.scene;
     updateDev();
     if (scene.ending) return showEnding(scene.ending);
@@ -186,7 +211,13 @@ export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Scr
     const card = el('div', 'ending-card');
     const actions = el('div', 'ending-actions');
     actions.append(
-      button('Play again', () => void go(() => runner.restart())),
+      button('Play again', () =>
+        void go(() => {
+          runner.restart();
+          background = undefined;
+          fx = [];
+        }),
+      ),
       button('Main menu', () => nav.menu(), 'btn btn-quiet'),
     );
     card.append(el('p', 'ending-kicker', 'Ending'), el('h2', 'ending-title', end.title));
@@ -255,6 +286,7 @@ export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Scr
       console.warn('Save could not be restored; starting over.', e);
       clearSave(story.id);
       background = undefined;
+      fx = [];
       runner.restart();
     }
   }
@@ -268,6 +300,7 @@ export function createPlayer(nav: Nav, story: Story, save: SaveData | null): Scr
       textbox.stop();
       runCleanup();
       for (const w of widgets) w.destroy?.();
+      stage.destroy();
       document.removeEventListener('keydown', onKey);
     },
   };

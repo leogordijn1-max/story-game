@@ -12,7 +12,7 @@ import {
 } from './registry';
 import type { ValidateContext } from './registry';
 import type { Story } from './types';
-import { POSITIONS } from './types';
+import { FX, POSITIONS, REACTIONS } from './types';
 
 /** Speaker id that never needs an entry in "characters". */
 export const NARRATOR = 'narrator';
@@ -74,7 +74,10 @@ export function validateStory(data: unknown): string[] {
   if (!characters) err('story.characters', 'must be an object');
   else for (const [id, c] of Object.entries(characters)) {
     if (!isObject(c)) err(`characters.${id}`, 'must be an object');
-    else requireString(c, 'name', `characters.${id}`, err);
+    else {
+      requireString(c, 'name', `characters.${id}`, err);
+      if (c.art !== undefined && typeof c.art !== 'string') err(`characters.${id}.art`, 'must be a folder name (text)');
+    }
   }
 
   for (const m of modules) getModuleRule(m)?.validateStory?.(ctx);
@@ -110,6 +113,12 @@ export function validateStory(data: unknown): string[] {
     }
     for (const key of ['type', 'background', 'music'] as const)
       if (scene[key] !== undefined && typeof scene[key] !== 'string') err(`${sp}.${key}`, 'must be text');
+    if (scene.fx !== undefined) {
+      if (!Array.isArray(scene.fx)) err(`${sp}.fx`, `must be a list, e.g. ["rain", "fog"]`);
+      else scene.fx.forEach((f, j) => {
+        if (!FX.includes(f as never)) err(`${sp}.fx[${j}]`, `unknown effect "${String(f)}". Known: ${FX.join(', ')}`);
+      });
+    }
 
     if (scene.ending !== undefined) {
       if (!isObject(scene.ending)) err(`${sp}.ending`, 'must be an object');
@@ -132,6 +141,15 @@ export function validateStory(data: unknown): string[] {
         if (characters && typeof line.speaker === 'string' && line.speaker !== NARRATOR && !(line.speaker in characters))
           err(`${lp}.speaker`, `character "${line.speaker}" is not in "characters"`);
         if (line.requires !== undefined) ctx.checkCondition(`${lp}.requires`, line.requires);
+        if (line.react !== undefined && !REACTIONS.includes(line.react as never))
+          err(`${lp}.react`, `must be one of: ${REACTIONS.join(', ')}`);
+        if (line.leave !== undefined) {
+          if (!Array.isArray(line.leave)) err(`${lp}.leave`, 'must be a list of character ids');
+          else line.leave.forEach((who, j) => {
+            if (typeof who !== 'string' || !characters || !(who in characters))
+              err(`${lp}.leave[${j}]`, `character "${String(who)}" is not in "characters"`);
+          });
+        }
       });
     }
 

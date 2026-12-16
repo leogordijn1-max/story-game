@@ -30,7 +30,18 @@ export interface Line {
   position?: Position;
   /** The line is skipped unless this holds (checked when the scene starts). */
   requires?: Condition;
+  /** A small reaction of the speaker: a jump or a shake. */
+  react?: Reaction;
+  /** Characters who walk off stage after this line. */
+  leave?: string[];
 }
+
+export type Reaction = 'jump' | 'shake';
+export const REACTIONS: readonly Reaction[] = ['jump', 'shake'];
+
+/** Visual effects drawn in code over the background. */
+export type Fx = 'rain' | 'fog' | 'light' | 'dust' | 'lightning';
+export const FX: readonly Fx[] = ['rain', 'fog', 'light', 'dust', 'lightning'];
 
 export type Position = 'left' | 'center' | 'right';
 export const POSITIONS: readonly Position[] = ['left', 'center', 'right'];
@@ -51,6 +62,8 @@ export interface Ending {
 export interface Scene {
   type?: string;
   background?: string;
+  /** Effects over the background; they stay until the background changes or "fx" is set again ([] clears). */
+  fx?: Fx[];
   music?: string;
   lines?: Line[];
   choices?: Choice[];
@@ -65,6 +78,8 @@ export interface Scene {
 
 export interface Character {
   name: string;
+  /** Art folder in art/characters/ (default: the character id). */
+  art?: string;
   color?: string;
   voice?: string;
   [extra: string]: unknown;
