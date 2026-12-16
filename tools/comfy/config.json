@@ -25,8 +25,8 @@
   },
   "expressions": {
     "method": "face",
-    "faceDenoise": 0.72,
-    "faceBlinkDenoise": 0.9,
+    "faceDenoise": 0.8,
+    "faceBlinkDenoise": 1,
     "denoise": 0.55
   },
   "backgroundRemoval": {

@@ -4,6 +4,7 @@
   "genres": ["test", "mystery"],
   "estimatedMinutes": 8,
   "modules": ["timer", "inventory", "relationships", "minigames"],
+  "artStyle": "vn-clean",
   "state": { "stats": { "courage": 0 }, "flags": [] },
   "characters": {
     "sam": { "name": "Sam", "color": "#7fb3d5", "voice": "male-dry" },
@@ -13,26 +14,29 @@
       "voice": "female-low",
       "relationship": 0,
       "role": "main",
-      "vibe": "a dry, sharp night curator who knows every creak of the building",
-      "admirable": "unshakable calm and a dry sense of humour; nothing in the dark surprises her",
-      "who": "a woman in her mid-forties, with faint lines around her eyes and a single bright silver streak running through the front of her dark hair; she is the night curator of an old city museum",
-      "proportion": "very tall and narrow, with a long neck, long arms and long, thin fingers, made even taller by a huge coat with wide, hard, square shoulders that stick out past her own",
-      "shape": { "form": "triangle", "where": "the hard, angular shoulders of her coat, a sharp asymmetrical bob that ends in points at her jaw, and a narrow face with a pointed chin" },
+      "vibe": "a quick, dry-witted night owl who knows every secret of the museum and seems to be keeping one of her own",
+      "admirable": "she is completely at home in the dark: curious instead of afraid, and always one step ahead with a dry remark",
+      "age": 28,
+      "who": "a young woman in her late twenties, the assistant conservator of an old city museum who works the night shift; slim and fairly tall, with a lively, pretty face, bright curious amber eyes and a faint knowing look",
+      "hair": "a sleek, glossy black bob cut sharply asymmetrical, longer on the left side, with one bold silver-white streak of hair at the front that frames the left side of her face",
+      "proportion": "a long, slender neck and long legs, made even longer by a fitted coat that is belted tight at a narrow waist and falls past her knees",
+      "shape": { "form": "triangle", "where": "the sharp points of her asymmetrical bob, the high pointed collar of her coat and the tapering line from her shoulders to her belted waist" },
       "clothing": [
-        "a long charcoal wool coat a size too big, with padded square shoulders and frayed cuffs, inherited from the curator before her",
-        "a black turtleneck sweater, washed so often it has gone soft and slightly grey",
-        "narrow dark plaid trousers"
+        "a long, fitted trench coat in a light, cool silver grey, belted at the waist, its collar turned up and its hem a little dusty from the storerooms",
+        "a slim black turtleneck sweater with the sleeves pushed up to her elbows",
+        "high-waisted dark trousers with a thin leather belt",
+        "a pair of white cotton conservator's gloves tucked into her coat pocket"
       ],
-      "signature": "a heavy iron key ring crowded with a dozen old brass keys of different sizes, hanging from a long cord around her neck so the keys rest on her chest",
-      "contradiction": "a small but clearly visible cheap pink plastic T-rex pin, glow-in-the-dark, from the museum's children's wing on the lapel of her serious coat",
-      "palette": { "main": "charcoal grey and deep ink blue", "accent": "a soft rose pink, on the dinosaur pin and the lining of her coat", "hex": ["#2b2d33", "#1f2a44", "#d39ac0"] },
-      "posture": "She stands very upright with her weight on one hip and one hand on her hip, her other long hand lifting the bunch of brass keys on her chest, her head tilted slightly as if she is sizing you up.",
-      "expression_range": "restrained and dry: happiness is a crooked smile on one side of her mouth, fear shows as stillness rather than panic",
+      "signature": "a big iron ring with a bunch of old brass keys of different sizes, hanging from a long black cord around her neck and resting in the middle of her chest, over her black sweater",
+      "contradiction": "a tiny pink plastic pin shaped like a T-rex dinosaur, no bigger than a coin, clearly a toy from the museum's children's wing, pinned flat on the upper collar of her elegant coat, not held in her hand",
+      "palette": { "main": "light cool silver grey and black, with warm brass from the keys", "accent": "a soft rose pink, only on the tiny dinosaur pin", "hex": ["#c9ccd3", "#1c1c22", "#d39ac0"] },
+      "posture": "She stands relaxed and confident with her weight on one hip, one hand in her coat pocket, her other hand resting on the belt of her coat with her empty fingers relaxed, her head tilted slightly as if she knows something you don't.",
+      "expression_range": "dry and controlled: happiness is a crooked half-smile, sadness shows clearly in her eyes, fear makes her go very still",
       "expressions": {
-        "neutral": "a cool, assessing look, one eyebrow raised a fraction, her lips closed and not smiling",
-        "happy": "a crooked smile on one side of her mouth and amused, narrowed eyes",
-        "sad": "her eyes lowered and glistening, the inner ends of her eyebrows lifted, her mouth closed with the corners turned down",
-        "scared": "her eyes wide open with white showing all around the irises, her eyebrows raised high, her lips pressed together in a thin line"
+        "neutral": "a calm, curious look with a hint of mischief, one eyebrow raised a fraction, her lips closed and not smiling",
+        "happy": "a dry, crooked smile: only one corner of her mouth is raised, her lips stay closed, and her eyes are narrowed with amusement",
+        "sad": "clearly sad and close to crying: her shoulders drop, her eyes are lowered and full of tears, with tears running down her cheeks, the inner ends of her eyebrows are raised high in a worried slant, and her mouth is a trembling frown with the corners pulled down",
+        "scared": "visibly frightened: she has gone very still, her eyes are opened very wide with small pupils and white showing all around the irises, her eyebrows are raised high and pulled together, her face is pale, and her mouth is slightly open in a silent gasp"
       }
     }
   },
@@ -252,7 +256,7 @@
         { "text": "[TEST] This scene sets no background, so the stairs and their light from the previous scene stay." },
         { "speaker": "sam", "text": "Backup? It's me. I'm the backup. Hold on.", "mood": "angry" },
         { "text": "Footsteps on the stairs. Sam isn't alone." },
-        { "speaker": "nora", "text": "I'm Nora. The curator. Nobody was supposed to be here tonight.", "mood": "neutral" },
+        { "speaker": "nora", "text": "I'm Nora. Assistant conservator, night shift. Nobody was supposed to be here tonight.", "mood": "neutral" },
         { "text": "[TEST] Drawn characters: they breathe, blink and sway a little. Whoever speaks is lighter, the other one darker." },
         { "speaker": "sam", "text": "She found the basement door open too.", "mood": "sad" },
         { "text": "Below you, metal scrapes slowly over stone." },

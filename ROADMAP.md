@@ -277,7 +277,7 @@ Koppel het project aan mijn lokale ComfyUI (via de API op localhost):
 - tools/generate-art.ts stuurt een prompt plus stijlbeschrijving naar ComfyUI en slaat het resultaat op met de juiste bestandsnaam
 - Personages: eerst één basisplaatje, dat daarna als referentie dient voor alle expressies en de knipperversie, zodat het gezicht hetzelfde blijft
 - Achtergronden weghalen bij personages met een gratis lokale bibliotheek; bijsnijden en schalen
-- De stijlbeschrijving (stijl, kleuren, lijnen) staat in CLAUDE.md en gaat mee in elke prompt
+- De stijlbeschrijving (stijl, kleuren, lijnen) staat als preset in tools/art/styles.json en gaat mee in elke prompt; een verhaal kiest zijn preset met "artStyle" (zonder: vn-clean)
 Maak als test 1 personage in 3 expressies en 2 achtergronden voor test-story.
 ```
 
@@ -286,7 +286,7 @@ Zoek eerst zelf een visual novel-pack met 2 of 3 personages en een paar achtergr
 - [ ] Je voelt iets bij een personage dat alleen ademt en knippert
 - [ ] Je hebt gekozen: A, B of C
 - [ ] Bij A of C: de licentie staat gebruik toe, en de bron staat in `credits.md`
-- [ ] De keuze en een stijlbeschrijving staan in `CLAUDE.md`, zodat elk verhaal in dezelfde stijl komt
+- [x] Gekozen na de stijltest: anime, met drie presets (vn-clean standaard, cinematic, dark) in `tools/art/styles.json`, beschreven in `CLAUDE.md`
 
 ### Fase 5 — Audio en voice-over (4–8 uur)
 
@@ -323,7 +323,7 @@ Bouw de verhalenfabriek:
 2. tools/story-stats.ts: geschatte speeltijd (200 woorden per minuut plus 10 seconden per keuze), aantal keuzes, aantal eindes, de kortste en langste route, en de langste stuk tekst zonder keuze.
 3. Dev mode in de game: naar elke scene springen, de huidige stats/flags/items zien en aanpassen, een einde direct testen.
 4. .claude/commands/new-story.md: een Claude Code-command dat met een korte brief een nieuw verhaal maakt. Stappen in het command: (a) een outline maken met personages, grote keuzes, eindes en het shockmoment, en op mijn akkoord wachten; (b) story.json en assets.json schrijven volgens het blauwdruk-formaat en de richtlijnen in ROADMAP.md (sectie Richtlijnen voor verhaalkwaliteit); (c) de validator en story-stats draaien en alles fixen; (d) voice-over genereren als ik dat wil; (e) het verhaal toevoegen aan de bibliotheek.
-5. In assets.json staat per afbeelding een beschrijving en een kant-en-klare prompt in de stijl uit CLAUDE.md, volgens het plaatjesbudget in ROADMAP.md.
+5. In assets.json staat per afbeelding een beschrijving en een kant-en-klare prompt in de stijl-preset van het verhaal ("artStyle"), volgens het plaatjesbudget in ROADMAP.md.
 6. Automatische art: na het schrijven maakt het command alle plaatjes met tools/generate-art.ts en ComfyUI, zonder ze aan mij te tonen. Bekijk elk plaatje zelf: past het bij de stijl, lijkt het personage op zijn referentie, zijn er fouten zoals verkeerde handen of halve gezichten? Afgekeurd = opnieuw, maximaal 3 pogingen; daarna de beste nemen en het in een rapport zetten.
 7. In de game een knop "Regenerate this image" (alleen als ik hem aanzet in de instellingen), die het huidige plaatje opnieuw laat maken.
 8. Een blinde modus voor /new-story: geen outline ter goedkeuring, zodat ook het verhaal een verrassing is.
@@ -490,17 +490,21 @@ Na een eerste test (Nora: netjes, maar te gewoon om je aan te hechten) is de lat
 - **Iets om naar te verlangen.** Spelers hechten aan personages die iets hebben wat ze bewonderen: lef, rust, humor, een talent. Geef elk hoofdpersonage zo’n eigenschap, en laat het zien in het ontwerp.
 - **Onderzoek per verhaal.** `/new-story` zoekt bij elk verhaal online naar referenties (mode, subculturen, beroepen, populaire personages in hetzelfde genre) en schrijft op welke keuzes hij daarom maakt. Nooit een bestaand personage kopiëren.
 
+### Aantrekkelijke personages (anime-stijl)
+
+Personages mogen aantrekkelijk zijn, en sommige ook wat sexy: aantrekkelijke anime-proporties, outfits die goed zitten en bij het personage passen, zelfverzekerde houdingen. Altijd smaakvol: geen naaktheid, niets expliciets. Niet verplicht: past het niet bij een personage, dan niet. Wie aantrekkelijk of sexy wordt neergezet is altijd 18+ en ziet er ook zo uit. Aantrekkelijk komt uit het gezicht (levendige ogen), een herkenbaar kapsel met een eigen detail, een eigen kleur, een outfit met karakter en duidelijke expressies. Elk hoofdpersonage krijgt in assets.json een korte "appeal" (cute, cool, elegant, flirty, mysterious, …), afwisselend per verhaal. `/new-story` zoekt per verhaal ook populaire visual novels in hetzelfde genre op als inspiratie. De details staan in CLAUDE.md ("Appeal: attractive characters").
+
 ### Prompt-opbouw voor personages
 
 Korte prompts geven saaie, gemiddelde personages. Elke personageprompt is daarom lang en specifiek, altijd in deze volgorde, in gewone Engelse zinnen:
 
 1. **Stijl** (vast per verhaal): tekenstijl, lijnen, kleurgebruik.
-2. **Wie:** leeftijd, postuur en de overdreven proportie.
+2. **Wie:** leeftijd, postuur, kapsel, appeal en de overdreven proportie. Volwassenen worden expliciet volwassen genoemd.
 3. **Vormtaal:** rond, vierkant of driehoekig, en waar je dat ziet.
 4. **Kleding:** 3-4 stukken met hun staat, de signatuur en de tegenstrijdigheid.
 5. **Kleur:** hoofdkleur en accentkleur.
 6. **Houding en expressie:** lichaamstaal eerst, dan het gezicht.
-7. **Kader:** tot de knieën (zo staan personages in het spel), gecentreerd, effen lichtgrijze achtergrond. Niet wit: in deze stijl is huid wit getekend, en wit op wit snijdt slecht uit.
+7. **Kader:** tot de knieën (zo staan personages in het spel), gecentreerd, effen lichtgrijze achtergrond, zodat het uitsnijden schoon blijft.
 
 ```text
 Ink-drawn graphic novel illustration, bold confident linework, flat colors with heavy black shadows, one strong accent color.

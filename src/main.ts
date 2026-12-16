@@ -15,6 +15,9 @@ if (root) {
   if (import.meta.env.DEV && params.get('dev') === 'art') {
     // Dev-only art test page; not part of the production build.
     void import('./ui/dev/art-test').then((m) => m.startArtTest(root));
+  } else if (import.meta.env.DEV && params.get('dev') === 'styles') {
+    // Dev-only style comparison (npm run art -- <story> --style-test).
+    void import('./ui/dev/style-test').then((m) => m.startStyleTest(root));
   } else if (requested) {
     const app = new App(root);
     loadStory(requested).then((story) => app.play(story, readSave(story.id)), app.error);

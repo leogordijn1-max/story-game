@@ -34,33 +34,31 @@
       "attempts": [
         {
           "n": 1,
-          "seed": 1168796567,
+          "seed": 1105910392,
           "method": "text",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\neutral-a1.cut.png",
-          "at": "2026-12-16T20:11:17.544Z",
+          "at": "2026-12-16T21:05:00.662Z",
           "verdict": "rejected",
-          "note": "Signature failed: an empty brass hoop at her waist instead of a ring of keys on a cord at her chest. No silver streak, looks about thirty instead of mid-forties. Prompt for signature and posture made more concrete."
+          "note": "dino is a big toy in her hand instead of a small pin; keys are a brooch instead of a ring on a cord"
         },
         {
           "n": 2,
-          "seed": 1168804486,
+          "seed": 1105918311,
           "method": "text",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\neutral-a2.cut.png",
-          "at": "2026-12-16T20:12:16.149Z",
-          "verdict": "rejected",
-          "note": "Keys work now, but the coat lost its big square shoulders, the dinosaur is a vague blob, the neutral face smirks (the range sentence leaked in) and the frame goes down to the ankles (the shoes pulled it). Fixed those causes in the prompt."
+          "at": "2026-12-16T21:08:57.095Z"
         },
         {
           "n": 3,
-          "seed": 1168812405,
+          "seed": 1058658892,
           "method": "text",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\neutral-a3.cut.png",
-          "at": "2026-12-16T20:13:38.086Z",
+          "at": "2026-12-16T21:14:30.008Z",
           "verdict": "ok",
-          "note": "Strong silhouette (huge square-shouldered coat, hand on hip), sharp bob with silver streak, keys on the chest, cool face. The pink dinosaur hangs from the keys instead of the lapel."
+          "note": "vn-clean redesign: silver streak, grey belted coat, pink T-rex pin on lapel, keys on cord; reads well on dark"
         }
       ],
       "chosen": 3
@@ -69,31 +67,29 @@
       "attempts": [
         {
           "n": 1,
-          "seed": 1168812406,
+          "seed": 1058658893,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\happy-a1.cut.png",
-          "at": "2026-12-16T20:13:58.711Z",
+          "at": "2026-12-16T21:14:50.693Z",
           "from": {
             "item": "nora/neutral",
             "n": 3
-          },
-          "verdict": "rejected",
-          "note": "The face oval sat on the hair above the face, so the face did not change (tool fix: new face finder)."
+          }
         },
         {
           "n": 2,
-          "seed": 1168820325,
+          "seed": 1058658893,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\happy-a2.cut.png",
-          "at": "2026-12-16T20:19:11.984Z",
+          "at": "2026-12-16T21:17:51.358Z",
           "from": {
             "item": "nora/neutral",
             "n": 3
           },
           "verdict": "ok",
-          "note": "Crooked, dry smile, fits her range."
+          "note": "small dry closed-mouth smile"
         }
       ],
       "chosen": 2
@@ -102,45 +98,41 @@
       "attempts": [
         {
           "n": 1,
-          "seed": 1168812406,
+          "seed": 1058658893,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\sad-a1.cut.png",
-          "at": "2026-12-16T20:14:18.367Z",
+          "at": "2026-12-16T21:15:11.413Z",
           "from": {
             "item": "nora/neutral",
             "n": 3
-          },
-          "verdict": "rejected",
-          "note": "The face oval sat on the hair above the face, so the face did not change (tool fix: new face finder)."
+          }
         },
         {
           "n": 2,
-          "seed": 1168820325,
+          "seed": 1058658893,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\sad-a2.cut.png",
-          "at": "2026-12-16T20:19:53.637Z",
+          "at": "2026-12-16T21:18:34.783Z",
           "from": {
             "item": "nora/neutral",
             "n": 3
-          },
-          "verdict": "rejected",
-          "note": "Mouth reads as a grimace with teeth, not sad (the design said jaw set tight). Design text made concrete."
+          }
         },
         {
           "n": 3,
-          "seed": 1168828244,
+          "seed": 1058658893,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\sad-a3.cut.png",
-          "at": "2026-12-16T20:22:03.702Z",
+          "at": "2026-12-16T21:22:06.790Z",
           "from": {
             "item": "nora/neutral",
             "n": 3
           },
           "verdict": "ok",
-          "note": "Restrained but readable: lowered eyes, drawn brows, thin flat mouth."
+          "note": "clearly sad: tears, worried brows"
         }
       ],
       "chosen": 3
@@ -149,130 +141,146 @@
       "attempts": [
         {
           "n": 1,
-          "seed": 1168812406,
+          "seed": 1058658893,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\scared-a1.cut.png",
-          "at": "2026-12-16T20:14:38.042Z",
+          "at": "2026-12-16T21:15:32.131Z",
           "from": {
             "item": "nora/neutral",
             "n": 3
-          },
-          "verdict": "rejected",
-          "note": "The face oval sat on the hair above the face, so the face did not change (tool fix: new face finder)."
+          }
         },
         {
           "n": 2,
-          "seed": 1168820325,
+          "seed": 1058658893,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\scared-a2.cut.png",
-          "at": "2026-12-16T20:20:35.354Z",
+          "at": "2026-12-16T21:19:18.210Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 3
+          }
+        },
+        {
+          "n": 3,
+          "seed": 1058658893,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\scared-a3.cut.png",
+          "at": "2026-12-16T21:22:50.166Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 3
+          }
+        },
+        {
+          "n": 4,
+          "seed": 1058658893,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\scared-a4.cut.png",
+          "at": "2026-12-16T21:24:35.498Z",
           "from": {
             "item": "nora/neutral",
             "n": 3
           },
           "verdict": "ok",
-          "note": "Best of 3, does NOT meet the bar: hardly differs from sad. Likely cause: the range sentence (fear shows as stillness) fights wide eyes."
-        },
-        {
-          "n": 3,
-          "seed": 1168828244,
-          "method": "face",
-          "turbo": false,
-          "file": "stories\\test-story\\.art-work\\nora\\scared-a3.cut.png",
-          "at": "2026-12-16T20:22:45.388Z",
-          "from": {
-            "item": "nora/neutral",
-            "n": 3
-          },
-          "verdict": "rejected",
-          "note": "Same as sad: eyes not wide."
+          "note": "subtle (small gasp, raised brows); weaker than the other moods, fits her restrained range"
         }
       ],
-      "chosen": 2
+      "chosen": 4
     },
     "nora/blink": {
       "attempts": [
         {
           "n": 1,
-          "seed": 1168812406,
+          "seed": 1058658893,
           "method": "eyes",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\blink-a1.cut.png",
-          "at": "2026-12-16T20:14:57.892Z",
+          "at": "2026-12-16T21:15:52.643Z",
           "from": {
             "item": "nora/neutral",
             "n": 3
-          },
-          "verdict": "rejected",
-          "note": "Eye band was placed by the old face finder (on the hair)."
+          }
         },
         {
           "n": 2,
-          "seed": 1168820325,
+          "seed": 1058658893,
           "method": "eyes",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\blink-a2.cut.png",
-          "at": "2026-12-16T20:21:16.244Z",
+          "at": "2026-12-16T21:20:00.784Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 3
+          }
+        },
+        {
+          "n": 3,
+          "seed": 1058658893,
+          "method": "eyes",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\blink-a3.cut.png",
+          "at": "2026-12-16T21:23:32.767Z",
           "from": {
             "item": "nora/neutral",
             "n": 3
           },
           "verdict": "ok",
-          "note": "Best of 3, weak: both eyes narrowed rather than fully closed. Attempt 3 was a wink."
-        },
-        {
-          "n": 3,
-          "seed": 1168828244,
-          "method": "eyes",
-          "turbo": false,
-          "file": "stories\\test-story\\.art-work\\nora\\blink-a3.cut.png",
-          "at": "2026-12-16T20:23:26.962Z",
-          "from": {
-            "item": "nora/neutral",
-            "n": 3
-          },
-          "verdict": "rejected",
-          "note": "A wink: one eye open."
+          "note": "both eyes closed; faint lashes on the right eye"
         }
       ],
-      "chosen": 2
+      "chosen": 3
     },
     "nora/happy_blink": {
       "attempts": [
         {
           "n": 1,
-          "seed": 1168820326,
+          "seed": 1058658894,
           "method": "eyes",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\happy_blink-a1.cut.png",
-          "at": "2026-12-16T20:19:32.558Z",
+          "at": "2026-12-16T21:18:12.829Z",
+          "from": {
+            "item": "nora/happy",
+            "n": 2
+          }
+        },
+        {
+          "n": 2,
+          "seed": 1058658894,
+          "method": "eyes",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy_blink-a2.cut.png",
+          "at": "2026-12-16T21:23:53.856Z",
           "from": {
             "item": "nora/happy",
             "n": 2
           },
           "verdict": "ok",
-          "note": "Eyes closed, rest unchanged."
+          "note": "both eyes closed; faint lashes on the right eye"
         }
       ],
-      "chosen": 1
+      "chosen": 2
     },
     "nora/sad_blink": {
       "attempts": [
         {
           "n": 1,
-          "seed": 1168828245,
+          "seed": 1058658894,
           "method": "eyes",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\sad_blink-a1.cut.png",
-          "at": "2026-12-16T20:22:24.316Z",
+          "at": "2026-12-16T21:22:28.250Z",
           "from": {
             "item": "nora/sad",
             "n": 3
           },
           "verdict": "ok",
-          "note": "Eyes closed with hatched lids; matches sad a3."
+          "note": "both eyes closed; faint lashes on the right eye"
         }
       ],
       "chosen": 1
@@ -281,48 +289,20 @@
       "attempts": [
         {
           "n": 1,
-          "seed": 1168828245,
+          "seed": 1058658894,
           "method": "eyes",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\scared_blink-a1.cut.png",
-          "at": "2026-12-16T20:23:05.943Z",
+          "at": "2026-12-16T21:24:56.996Z",
           "from": {
             "item": "nora/scared",
-            "n": 3
-          },
-          "verdict": "rejected",
-          "note": "Drawn from scared a3, which is not in use."
-        },
-        {
-          "n": 2,
-          "seed": 1168828245,
-          "method": "eyes",
-          "turbo": false,
-          "file": "stories\\test-story\\.art-work\\nora\\scared_blink-a2.cut.png",
-          "at": "2026-12-16T20:25:34.292Z",
-          "from": {
-            "item": "nora/scared",
-            "n": 2
-          },
-          "verdict": "rejected",
-          "note": "Right eye still half open."
-        },
-        {
-          "n": 3,
-          "seed": 1168836164,
-          "method": "eyes",
-          "turbo": false,
-          "file": "stories\\test-story\\.art-work\\nora\\scared_blink-a3.cut.png",
-          "at": "2026-12-16T20:26:07.952Z",
-          "from": {
-            "item": "nora/scared",
-            "n": 2
+            "n": 4
           },
           "verdict": "ok",
-          "note": "Best of 3, weak: right eye closed, left eye only lowered. a1 was drawn from the wrong scared."
+          "note": "both eyes closed; faint lashes on the right eye"
         }
       ],
-      "chosen": 3
+      "chosen": 1
     }
   },
   "log": [

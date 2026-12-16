@@ -2,8 +2,9 @@
   "accent": "a soft rose pink",
   "characters": {
     "nora": {
+      "appeal": "cool and mysterious, with a playful streak",
       "blink": true,
-      "seed": 1168796567
+      "seed": 1058658892
     }
   },
   "backgrounds": {

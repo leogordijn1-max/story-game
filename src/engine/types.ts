@@ -81,6 +81,12 @@ export type Role = (typeof ROLES)[number];
 /** Shape language: round (friendly, soft), square (solid, stubborn), triangle (sharp, dangerous, energetic). */
 export const SHAPES = ['round', 'square', 'triangle'] as const;
 export type Shape = (typeof SHAPES)[number];
+/** Art style presets (their prompt text lives in tools/art/styles.json); a story picks one with "artStyle". */
+export const ART_STYLES = ['vn-clean', 'cinematic', 'dark'] as const;
+export type ArtStyle = (typeof ART_STYLES)[number];
+export const DEFAULT_ART_STYLE: ArtStyle = 'vn-clean';
+/** The youngest age at which a character may be drawn attractive or sexy (see CLAUDE.md "Character design"). */
+export const ADULT_AGE = 18;
 
 export interface Character {
   name: string;
@@ -94,8 +100,12 @@ export interface Character {
   vibe?: string;
   /** Something players admire: nerve, calm, humour, a talent. */
   admirable?: string;
+  /** Age in years. Required for main characters; under 18 a character is never drawn attractive or sexy. */
+  age?: number;
   /** Age and build. */
   who?: string;
+  /** A recognisable hairstyle with its own detail (a streak, a clip, an undercut). */
+  hair?: string;
   /** The one exaggerated proportion (very tall and thin, broad and heavy, a huge coat, …). */
   proportion?: string;
   shape?: { form: Shape; where: string };
@@ -126,6 +136,8 @@ export interface Story {
   genres?: string[];
   estimatedMinutes?: number;
   modules?: string[];
+  /** Art style preset for generated art (default "vn-clean"); see tools/art/styles.json. */
+  artStyle?: ArtStyle;
   state?: Partial<StoryState>;
   characters: Record<string, Character>;
   start: string;

@@ -144,7 +144,7 @@ export async function contactSheet(images: Buffer[], height = 700, background = 
 
 export interface Ellipse { cx: number; cy: number; rx: number; ry: number }
 /** The face oval, plus the line through the eyes and the face height (for the blink band). */
-export interface Face extends Ellipse { eyeY?: number; faceH?: number }
+export interface Face extends Ellipse { eyeY?: number; faceH?: number; eyeX?: number; eyeRx?: number }
 
 /**
  * Finds the face in a cut-out character. In this art style skin is drawn light and almost colourless,
@@ -162,39 +162,52 @@ export async function faceRegion(cutPng: Buffer): Promise<Face> {
   for (let y = h - 1; y >= 0 && bottom < 0; y--) for (let x = 0; x < w; x++) if (data[px(x, y) + 3] > 128) { bottom = y; break; }
   if (top < 0) throw new Error('The cut-out image is empty.');
   const limit = top + Math.round((bottom - top) * 0.42);
-  const isSkin = (x: number, y: number) => {
+  const rgb = (x: number, y: number) => {
     const k = px(x, y);
-    if (data[k + 3] < 200) return false;
     const r = data[k], g = data[k + 1], bl = data[k + 2];
-    const chroma = Math.max(r, g, bl) - Math.min(r, g, bl);
-    // light and nearly colourless (pale, inked skin), or light and warm (peach skin tones)
-    return 0.3 * r + 0.59 * g + 0.11 * bl > 160 && (chroma < 50 || (r >= g && g >= bl && chroma < 110));
+    return { a: data[k + 3], r, g, bl, luma: 0.3 * r + 0.59 * g + 0.11 * bl, chroma: Math.max(r, g, bl) - Math.min(r, g, bl) };
   };
-  // Largest connected light area above the limit.
-  const label = new Int32Array(w * h).fill(-1);
-  let best: { size: number; cells: number[] } = { size: 0, cells: [] };
-  for (let y = top; y <= limit; y++)
-    for (let x = 0; x < w; x++) {
-      if (label[y * w + x] !== -1 || !isSkin(x, y)) continue;
-      const cells: number[] = [];
-      const stack = [y * w + x];
-      label[y * w + x] = 1;
-      while (stack.length) {
-        const c = stack.pop()!;
-        cells.push(c);
-        const cx = c % w, cy = (c - cx) / w;
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          const nx = cx + dx, ny = cy + dy;
-          if (nx < 0 || ny < top || nx >= w || ny > limit) continue;
-          const n = ny * w + nx;
-          if (label[n] === -1 && isSkin(nx, ny)) {
-            label[n] = 1;
-            stack.push(n);
+  // Light and warm: peach skin tones (anime). White or silver hair is colourless, so it does not count here.
+  const isWarmSkin = (x: number, y: number) => {
+    const { a, r, g, bl, luma, chroma } = rgb(x, y);
+    return a >= 200 && luma > 140 && r >= g && g >= bl && chroma >= 12 && chroma < 110;
+  };
+  // Light and nearly colourless as well (pale, inked skin in a black-and-white style).
+  const isPaleSkin = (x: number, y: number) => {
+    const { a, r, g, bl, luma, chroma } = rgb(x, y);
+    return a >= 200 && luma > 160 && (chroma < 50 || (r >= g && g >= bl && chroma < 110));
+  };
+  // Largest connected area above the limit.
+  const largest = (isSkin: (x: number, y: number) => boolean) => {
+    const label = new Int32Array(w * h).fill(-1);
+    let best: { size: number; cells: number[] } = { size: 0, cells: [] };
+    for (let y = top; y <= limit; y++)
+      for (let x = 0; x < w; x++) {
+        if (label[y * w + x] !== -1 || !isSkin(x, y)) continue;
+        const cells: number[] = [];
+        const stack = [y * w + x];
+        label[y * w + x] = 1;
+        while (stack.length) {
+          const c = stack.pop()!;
+          cells.push(c);
+          const cx = c % w, cy = (c - cx) / w;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = cx + dx, ny = cy + dy;
+            if (nx < 0 || ny < top || nx >= w || ny > limit) continue;
+            const n = ny * w + nx;
+            if (label[n] === -1 && isSkin(nx, ny)) {
+              label[n] = 1;
+              stack.push(n);
+            }
           }
         }
+        if (cells.length > best.size) best = { size: cells.length, cells };
       }
-      if (cells.length > best.size) best = { size: cells.length, cells };
-    }
+    return best;
+  };
+  // A warm face when there is one (so light hair never joins it); otherwise the pale-skin rule of an inked style.
+  const warm = largest(isWarmSkin);
+  const best = warm.size >= 100 ? warm : largest(isPaleSkin);
   if (!best.size) throw new Error('No face found (no light skin area in the top of the figure).');
   // Row extents of the area, top to bottom.
   const rows = new Map<number, { l: number; r: number }>();
@@ -214,31 +227,67 @@ export async function faceRegion(cutPng: Buffer): Promise<Face> {
   const used = ys.filter((y) => y <= chin).map((y) => ({ y, ...rows.get(y)! }));
   const left = Math.min(...used.map((u) => u.l)), right = Math.max(...used.map((u) => u.r));
   const faceH = chin - faceTop;
-  // Eye line: the band with the most dark ink inside each row's own face width (so hair beside the face does not count).
-  let eyeY = faceTop + faceH * 0.4, mostInk = -1;
-  const band = Math.max(1, Math.round(faceH * 0.05));
-  for (let y = Math.round(faceTop + faceH * 0.15); y < faceTop + faceH * 0.6; y++) {
+  // Eye line: dark ink per row, inside each row's own face width (so hair beside the face does not count), in the upper face.
+  // Only ink with skin above it in the same column counts: a fringe hangs over the face from above.
+  // Brows and a fringe can be darker than the eyes, but the eyes are always the lowest dark group of rows there,
+  // so the eye line is the middle of the lowest group of rows with at least half the most ink.
+  const firstSkin = new Map<number, number>();
+  for (const c of best.cells) {
+    const x = c % w, y = (c - x) / w;
+    if (!firstSkin.has(x) || y < firstSkin.get(x)!) firstSkin.set(x, y);
+  }
+  const from = Math.round(faceTop + faceH * 0.15), to = Math.round(faceTop + faceH * 0.7);
+  const inkRows: { y: number; ink: number }[] = [];
+  for (let y = from; y < to; y++) {
     let ink = 0;
-    for (let yy = y - band; yy <= y + band; yy++) {
-      const row = rows.get(yy);
-      if (!row) continue;
+    const row = rows.get(y);
+    if (row) {
       const inset = Math.round((row.r - row.l) * 0.08);
       for (let x = row.l + inset; x <= row.r - inset; x++) {
-        const k = px(x, yy);
+        const k = px(x, y);
+        if (y <= (firstSkin.get(x) ?? Infinity)) continue;
         if (data[k + 3] > 200 && 0.3 * data[k] + 0.59 * data[k + 1] + 0.11 * data[k + 2] < 90) ink++;
       }
     }
-    if (ink > mostInk) { mostInk = ink; eyeY = y; }
+    inkRows.push({ y, ink });
+  }
+  const mostInk = Math.max(0, ...inkRows.map((r) => r.ink));
+  let eyeY = faceTop + faceH * 0.4;
+  // Left and right end of the eyes: the ink around the eye line (a face in three-quarter view is not centred on its eyes,
+  // and a tilted head puts one eye higher than the other, so a band of rows is searched, not just the eye line).
+  let eyeL = Infinity, eyeR = -Infinity;
+  if (mostInk > 0) {
+    const dark = inkRows.filter((r) => r.ink >= mostInk * 0.5).map((r) => r.y);
+    let end = dark[dark.length - 1], start = end;
+    while (dark.includes(start - 1)) start--;
+    eyeY = (start + end) / 2;
+    const reach = Math.round(faceH * 0.12);
+    for (let y = Math.round(eyeY - reach); y <= eyeY + reach; y++) {
+      const row = rows.get(y);
+      if (!row) continue;
+      for (let x = row.l; x <= row.r; x++) {
+        const k = px(x, y);
+        // (no skin-above rule here: hair hanging down beside an eye would hide that eye; hair beside the face is outside the row)
+        if (data[k + 3] > 200 && 0.3 * data[k] + 0.59 * data[k + 1] + 0.11 * data[k + 2] < 140) { // thin lines blur to grey at this size
+          eyeL = Math.min(eyeL, x);
+          eyeR = Math.max(eyeR, x);
+        }
+      }
+    }
   }
   const f = full.width! / w; // back to full size
   const cx = ((left + right) / 2) * f, cy = (faceTop + faceH * 0.55) * f;
-  return { cx, cy, rx: (right - left) * 0.55 * f, ry: faceH * 0.58 * f, eyeY: eyeY * f, faceH: faceH * f };
+  const eyes = eyeR > eyeL ? { eyeX: ((eyeL + eyeR) / 2) * f, eyeRx: ((eyeR - eyeL) / 2) * f } : {};
+  return { cx, cy, rx: (right - left) * 0.55 * f, ry: faceH * 0.58 * f, eyeY: eyeY * f, faceH: faceH * f, ...eyes };
 }
 
 /** A narrow band over the eyes inside the face oval: for the blink, so brows, nose and mouth stay exactly the source. */
 export const eyeBand = (face: Face): Ellipse =>
   face.eyeY !== undefined && face.faceH !== undefined
-    ? { cx: face.cx, cy: face.eyeY, rx: face.rx * 0.92, ry: face.faceH * 0.1 }
+    ? face.eyeX !== undefined && face.eyeRx !== undefined
+      ? // Centred on the eyes themselves, a bit wider than the outer corners; anime eyes are tall.
+        { cx: face.eyeX, cy: face.eyeY, rx: Math.max(face.eyeRx * 1.35, face.rx * 0.8), ry: face.faceH * 0.18 }
+      : { cx: face.cx, cy: face.eyeY, rx: face.rx * 1.2, ry: face.faceH * 0.15 }
     : { cx: face.cx, cy: face.cy - face.ry * 0.12, rx: face.rx * 0.95, ry: face.ry * 0.19 }; // faces found by the old method
 
 /** A soft white ellipse on black, as a PNG of the given size (an inpaint mask). */

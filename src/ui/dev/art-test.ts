@@ -9,10 +9,10 @@ import { Stage } from '../player/stage';
 import { TextBox } from '../player/textbox';
 
 // Dev-only art test page (?dev=art): one scene from test-story with the art in public/test/packs/ (key 1)
-// or public/test/ai/ (key 2). Key 3 turns idle motion off and on, key 4 puts the characters on black (to spot light edges). Click or space for the next line.
+// or public/test/ai/ (key 2), or a style preset of the style test (public/test/styles/<preset>/). Key 3 turns idle motion off and on, key 4 puts the characters on black (to spot light edges). Click or space for the next line.
 
 const SCENE = 's007';
-const SETS = ['packs', 'ai'] as const;
+const SETS = ['packs', 'ai', 'styles/vn-clean', 'styles/cinematic', 'styles/dark'] as const;
 const MOODS = ['neutral', 'happy', 'sad', 'scared', 'angry'];
 
 async function loadSet(set: string): Promise<{ index: ArtIndex; count: number }> {
@@ -34,14 +34,15 @@ export async function startArtTest(root: HTMLElement): Promise<void> {
     const lines: Line[] = (scene.lines ?? []).filter((l) => !l.text.startsWith('[TEST]'));
     const sets = await Promise.all(SETS.map(loadSet));
 
-    let setIndex = 0;
+    // ?set=styles/A opens a set directly (the style test page links here).
+    let setIndex = Math.max(0, SETS.indexOf(new URLSearchParams(location.search).get('set') as (typeof SETS)[number]));
     let idle = true;
     let lineIndex = 0;
     let speaker: string | null = null;
     const fx = new Set<Fx>();
     let dark = false;
 
-    const stage = new Stage(sets[0].index);
+    const stage = new Stage(sets[setIndex].index);
     const textbox = new TextBox();
     const ui = el('div', 'layer layer-ui');
     const bar = el('div', 'art-test-bar');
@@ -81,7 +82,7 @@ export async function startArtTest(root: HTMLElement): Promise<void> {
       };
       const set = sets[setIndex];
       bar.replaceChildren(
-        row('Art', ...SETS.map((s, i) => toggle(`${i + 1} ${s}`, i === setIndex, () => switchSet(i))),
+        row('Art', ...SETS.map((s, i) => toggle(i < 2 ? `${i + 1} ${s}` : s, i === setIndex, () => switchSet(i))),
           toggle(`3 idle ${idle ? 'on' : 'off'}`, idle, toggleIdle),
           toggle('4 on black', dark, toggleDark)),
         row('Mood', ...MOODS.map((m) => toggle(m, false, () => setMood(m)))),

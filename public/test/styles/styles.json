@@ -1,0 +1,21 @@
+{
+  "character": "nora",
+  "moods": [
+    "neutral",
+    "happy"
+  ],
+  "styles": {
+    "vn-clean": {
+      "name": "Modern visual novel",
+      "style": "A clean anime illustration in a modern visual novel style. Thin, precise, even line art. Cel shading with soft gradients in the shadows. Bright, clear and expressive eyes. Warm, gentle lighting with a soft rim light along the outline of the figure, and a polished, friendly look."
+    },
+    "cinematic": {
+      "name": "Cinematic anime",
+      "style": "A cinematic anime illustration with soft, painterly lighting and atmospheric colors. A strong play of light and shadow, with glowing highlights and a soft rim light. Slightly more realistic anime proportions, with detailed but clean rendering."
+    },
+    "dark": {
+      "name": "Bold dark anime",
+      "style": "A bold, dark anime illustration with sharp, crisp line art and strong contrast. A cool color palette, with deep shadows cut in clean, hard-edged shapes. A serious, intense mood, polished and clean, without any rough hatching or texture."
+    }
+  }
+}

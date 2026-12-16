@@ -12,7 +12,7 @@ import {
 } from './registry';
 import type { ValidateContext } from './registry';
 import type { Story } from './types';
-import { FX, POSITIONS, REACTIONS, ROLES, SHAPES } from './types';
+import { ART_STYLES, FX, POSITIONS, REACTIONS, ROLES, SHAPES } from './types';
 
 /** Speaker id that never needs an entry in "characters". */
 export const NARRATOR = 'narrator';
@@ -32,6 +32,8 @@ export function validateStory(data: unknown): string[] {
   requireString(data, 'start', 'story', err);
   optionalStringArray(data, 'genres', 'story', err);
   optionalStringArray(data, 'modules', 'story', err);
+  if (data.artStyle !== undefined && !(ART_STYLES as readonly unknown[]).includes(data.artStyle))
+    err('story.artStyle', `must be one of: ${ART_STYLES.join(', ')} (leave it out for vn-clean)`);
   if (data.estimatedMinutes !== undefined && typeof data.estimatedMinutes !== 'number')
     err('story.estimatedMinutes', 'must be a number');
 
@@ -255,7 +257,9 @@ function checkDesign(c: Record<string, unknown>, path: string, err: (path: strin
   const text = (key: string) => {
     if (c[key] !== undefined && typeof c[key] !== 'string') err(`${path}.${key}`, 'must be text');
   };
-  ['vibe', 'admirable', 'who', 'proportion', 'signature', 'contradiction', 'posture', 'expression_range'].forEach(text);
+  if (c.age !== undefined && (typeof c.age !== 'number' || !Number.isInteger(c.age) || c.age < 0))
+    err(`${path}.age`, 'must be an age in whole years');
+  ['vibe', 'admirable', 'who', 'hair', 'proportion', 'signature', 'contradiction', 'posture', 'expression_range'].forEach(text);
   if (c.role !== undefined && !(ROLES as readonly unknown[]).includes(c.role)) err(`${path}.role`, `must be one of: ${ROLES.join(', ')}`);
   if (c.shape !== undefined) {
     const sh = c.shape;

@@ -1,0 +1,24 @@
+{
+  "about": "Art style presets. A story picks one with \"artStyle\" in story.json (default: vn-clean). The style text is part 1 of every image prompt; the negative is sent with every image. The preset names must match ART_STYLES in src/engine/types.ts. Plain English sentences: the Anima model prefers sentences over tags. Compare all presets side by side: npm run art -- <story> --style-test, then /?dev=styles.",
+  "default": "vn-clean",
+  "styles": {
+    "vn-clean": {
+      "name": "Modern visual novel",
+      "fits": "Most stories: romance, slice of life, mystery, comedy, light drama. Friendly, clear and inviting.",
+      "style": "A clean anime illustration in a modern visual novel style. Thin, precise, even line art. Cel shading with soft gradients in the shadows. Bright, clear and expressive eyes. Warm, gentle lighting with a soft rim light along the outline of the figure, and a polished, friendly look.",
+      "negative": "rough hatching, crosshatching, sketchy lines, scratchy ink, heavy texture, text, letters, watermark, signature, logo, frame, border, extra fingers, deformed hands, extra limbs, cropped face, cut-off head, blurry, oversaturated, chibi, 3d render, photo, nudity, nsfw"
+    },
+    "cinematic": {
+      "name": "Cinematic anime",
+      "fits": "Stories carried by atmosphere: melancholic drama, quiet sci-fi, travel, nostalgia, bittersweet endings.",
+      "style": "A cinematic anime illustration with soft, painterly lighting and atmospheric colors. A strong play of light and shadow, with glowing highlights and a soft rim light. Slightly more realistic anime proportions, with detailed but clean rendering.",
+      "negative": "rough hatching, crosshatching, sketchy lines, scratchy ink, harsh outlines, text, letters, watermark, signature, logo, frame, border, extra fingers, deformed hands, extra limbs, cropped face, cut-off head, blurry, oversaturated, chibi, 3d render, photo, nudity, nsfw"
+    },
+    "dark": {
+      "name": "Bold dark anime",
+      "fits": "Tense and dark stories: horror, thriller, crime, action, dark fantasy.",
+      "style": "A bold, dark anime illustration with sharp, crisp line art and strong contrast. A cool color palette, with deep shadows cut in clean, hard-edged shapes. A serious, intense mood, polished and clean, without any rough hatching or texture.",
+      "negative": "rough hatching, crosshatching, sketchy lines, scratchy ink, grain, heavy texture, text, letters, watermark, signature, logo, frame, border, extra fingers, deformed hands, extra limbs, cropped face, cut-off head, blurry, oversaturated, chibi, 3d render, photo, nudity, nsfw"
+    }
+  }
+}
