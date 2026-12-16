@@ -1,5 +1,5 @@
 {
-  "about": "Art style presets. A story picks one with \"artStyle\" in story.json (default: vn-clean). The style text is part 1 of every character prompt and \"background\" the style of every background prompt; the negative is sent with every image. The preset names must match ART_STYLES in src/engine/types.ts. Plain English sentences: the Anima model prefers sentences over tags. Compare all presets side by side: npm run art -- <story> --style-test, then /?dev=styles.",
+  "about": "Art style presets. A story picks one with \"artStyle\" in story.json (default: vn-clean). The style text is part 1 of every character prompt and \"background\" the style of every background prompt; \"expressions\" is added to every expression (not the base or blinks); the negative is sent with every image. The preset names must match ART_STYLES in src/engine/types.ts. Plain English sentences: the Anima model prefers sentences over tags. Compare all presets side by side: npm run art -- <story> --style-test, then /?dev=styles.",
   "default": "vn-clean",
   "styles": {
     "vn-clean": {
@@ -7,6 +7,7 @@
       "fits": "Most stories: romance, slice of life, mystery, comedy, light drama. Friendly, clear and inviting.",
       "style": "A clean anime illustration in a modern visual novel style. Thin, precise, even line art. Cel shading with soft gradients in the shadows. Bright, clear and expressive eyes. Warm, gentle lighting with a soft rim light along the outline of the figure, and a polished, friendly look.",
       "background": "A clean anime background illustration in a modern visual novel style. Thin, precise line art and cel shading with soft gradients. A detailed but tidy environment, slightly softer and less saturated than the characters, so a character in front stands out. Warm, gentle light from a few clear light sources with soft glows, and a polished, inviting look.",
+      "expressions": "Anime-style acting: the expression is clear and a little exaggerated, readable at a glance, with big expressive eyes, strongly shaped eyebrows and an open, readable mouth.",
       "negative": "rough hatching, crosshatching, sketchy lines, scratchy ink, heavy texture, text, letters, watermark, signature, logo, frame, border, extra fingers, deformed hands, extra limbs, cropped face, cut-off head, blurry, oversaturated, chibi, 3d render, photo, nudity, nsfw"
     },
     "cinematic": {
@@ -14,6 +15,7 @@
       "fits": "Stories carried by atmosphere: melancholic drama, quiet sci-fi, travel, nostalgia, bittersweet endings.",
       "style": "A cinematic anime illustration with soft, painterly lighting and atmospheric colors. A strong play of light and shadow, with glowing highlights and a soft rim light. Slightly more realistic anime proportions, with detailed but clean rendering.",
       "background": "A cinematic anime background painting with soft, painterly lighting and atmospheric colors. Strong play of light and shadow, glowing light sources, gentle haze and depth. Detailed but clean, slightly softer than the characters, so a character in front stands out.",
+      "expressions": "The expression is clear but natural and understated, carried by the eyes and the light.",
       "negative": "rough hatching, crosshatching, sketchy lines, scratchy ink, harsh outlines, text, letters, watermark, signature, logo, frame, border, extra fingers, deformed hands, extra limbs, cropped face, cut-off head, blurry, oversaturated, chibi, 3d render, photo, nudity, nsfw"
     },
     "dark": {
@@ -21,6 +23,7 @@
       "fits": "Tense and dark stories: horror, thriller, crime, action, dark fantasy.",
       "style": "A bold, dark anime illustration with sharp, crisp line art and strong contrast. A cool color palette, with deep shadows cut in clean, hard-edged shapes. A serious, intense mood, polished and clean, without any rough hatching or texture.",
       "background": "A bold, dark anime background illustration with sharp, crisp line art and strong contrast. A cool color palette with deep shadows cut in clean, hard-edged shapes, and a few strong light sources. Clean, without rough hatching or texture, slightly softer than the characters, so a character in front stands out.",
+      "expressions": "The expression is intense and sharp: hard eyebrows, a strong gaze, tension in the face.",
       "negative": "rough hatching, crosshatching, sketchy lines, scratchy ink, grain, heavy texture, text, letters, watermark, signature, logo, frame, border, extra fingers, deformed hands, extra limbs, cropped face, cut-off head, blurry, oversaturated, chibi, 3d render, photo, nudity, nsfw"
     }
   }

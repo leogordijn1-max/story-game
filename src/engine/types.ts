@@ -120,6 +120,8 @@ export interface Character {
   posture?: string;
   /** How far emotions go for this character ("happy" is a crooked half-smile, …). */
   expression_range?: string;
+  /** What the art must not show for this character (goes into the negative prompt), e.g. "keys on the belt". */
+  avoid?: string[];
   /** Per mood: body language first, then the face. "neutral" is the base image. */
   expressions?: Record<string, string>;
   [extra: string]: unknown;

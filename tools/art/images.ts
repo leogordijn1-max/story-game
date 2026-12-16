@@ -281,6 +281,18 @@ export async function faceRegion(cutPng: Buffer): Promise<Face> {
   return { cx, cy, rx: (right - left) * 0.55 * f, ry: faceH * 0.58 * f, eyeY: eyeY * f, faceH: faceH * f, ...eyes };
 }
 
+/**
+ * The area an expression redraws: from above the eyebrows (the soft edge must still reach them, or every mood keeps the
+ * base's brows) to just below the chin; the hair beside the face stays exactly the base. Faces found by the old method
+ * (no eye line) use the whole face oval.
+ */
+export const expressionOval = (face: Face): Ellipse => {
+  if (face.eyeY === undefined || face.faceH === undefined) return face;
+  const top = face.eyeY - face.faceH * 0.42;
+  const bottom = face.cy + face.ry * 0.95;
+  return { cx: face.eyeX ?? face.cx, cy: (top + bottom) / 2, rx: Math.max(face.rx * 0.95, (face.eyeRx ?? 0) * 1.4), ry: (bottom - top) / 2 };
+};
+
 /** A narrow band over the eyes inside the face oval: for the blink, so brows, nose and mouth stay exactly the source. */
 export const eyeBand = (face: Face): Ellipse =>
   face.eyeY !== undefined && face.faceH !== undefined

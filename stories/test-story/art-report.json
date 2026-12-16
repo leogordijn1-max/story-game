@@ -97,228 +97,663 @@
           "at": "2026-12-16T21:14:30.008Z",
           "verdict": "ok",
           "note": "vn-clean redesign: silver streak, grey belted coat, pink T-rex pin on lapel, keys on cord; reads well on dark"
+        },
+        {
+          "n": 4,
+          "seed": 1058659296,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a4.cut.png",
+          "at": "2026-12-16T21:37:21.681Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 3
+          },
+          "note": "keys as a big bunch on a long cord, pin small and apart on the collar"
+        },
+        {
+          "n": 5,
+          "seed": 1058659801,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a5.cut.png",
+          "at": "2026-12-16T21:43:21.670Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 4
+          },
+          "note": "coat drawn closed; keys small: open the coat, big bunch on a cord"
+        },
+        {
+          "n": 6,
+          "seed": 1058660407,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a6.cut.png",
+          "at": "2026-12-16T21:44:06.440Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 5
+          },
+          "note": "keys still small and held; dino on the cord"
+        },
+        {
+          "n": 7,
+          "seed": 1058661114,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a7.cut.png",
+          "at": "2026-12-16T21:44:40.421Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 6
+          },
+          "note": "keys: one huge ring instead of a bunch"
+        },
+        {
+          "n": 8,
+          "seed": 1058661922,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a8.cut.png",
+          "at": "2026-12-16T21:45:01.180Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 7
+          },
+          "note": "keys: one huge ring instead of a bunch"
+        },
+        {
+          "n": 9,
+          "seed": 1058662831,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a9.cut.png",
+          "at": "2026-12-16T21:45:21.930Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 8
+          },
+          "note": "keys: one huge ring instead of a bunch"
+        },
+        {
+          "n": 10,
+          "seed": 1058659902,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a10.cut.png",
+          "at": "2026-12-16T21:46:07.925Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 3
+          },
+          "note": "keys: a big bunch on a long cord, apart from the pin"
+        },
+        {
+          "n": 11,
+          "seed": 1058660003,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a11.cut.png",
+          "at": "2026-12-16T21:46:40.225Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 3
+          },
+          "note": "keys: big bunch on a cord, brooch removed"
+        },
+        {
+          "n": 12,
+          "seed": 1058661215,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a12.cut.png",
+          "at": "2026-12-16T21:47:01.026Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 11
+          },
+          "note": "keys: big bunch on a cord, brooch removed"
+        },
+        {
+          "n": 13,
+          "seed": 1058662528,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a13.cut.png",
+          "at": "2026-12-16T21:47:21.801Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 12
+          },
+          "note": "keys: big bunch on a cord, brooch removed"
+        },
+        {
+          "n": 14,
+          "seed": 1058660306,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a14.cut.png",
+          "at": "2026-12-16T21:55:08.803Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 3
+          },
+          "note": "remove the brooch with keys from the lapel"
+        },
+        {
+          "n": 15,
+          "seed": 1058660407,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a15.cut.png",
+          "at": "2026-12-16T21:55:41.536Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 3
+          },
+          "note": "remove the brooch (denoise 0.6)"
+        },
+        {
+          "n": 16,
+          "seed": 1058660508,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a16.cut.png",
+          "at": "2026-12-16T21:56:02.579Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 3
+          },
+          "note": "remove the brooch (denoise 0.75)",
+          "verdict": "ok"
+        },
+        {
+          "n": 17,
+          "seed": 1058662225,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a17.cut.png",
+          "at": "2026-12-16T21:56:32.590Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 16
+          },
+          "note": "pendant becomes a big bunch of keys (denoise 0.8)"
+        },
+        {
+          "n": 18,
+          "seed": 1058662326,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a18.cut.png",
+          "at": "2026-12-16T21:56:52.839Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 16
+          },
+          "note": "pendant becomes a big bunch of keys (denoise 0.9)"
+        },
+        {
+          "n": 19,
+          "seed": 1058662427,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a19.cut.png",
+          "at": "2026-12-16T21:58:31.334Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 16
+          },
+          "note": "pendant becomes a big bunch of keys (denoise 0.85, v2)"
+        },
+        {
+          "n": 20,
+          "seed": 1058662528,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a20.cut.png",
+          "at": "2026-12-16T21:58:51.611Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 16
+          },
+          "note": "pendant becomes a big bunch of keys (denoise 0.9, v2)",
+          "verdict": "ok"
+        },
+        {
+          "n": 21,
+          "seed": 1058664649,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a21.cut.png",
+          "at": "2026-12-16T21:59:24.182Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 20
+          },
+          "note": "tiny T-rex pin on the collar (denoise 0.75)"
+        },
+        {
+          "n": 22,
+          "seed": 1058664750,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a22.cut.png",
+          "at": "2026-12-16T21:59:44.429Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 20
+          },
+          "note": "tiny T-rex pin on the collar (denoise 0.85)"
+        },
+        {
+          "n": 23,
+          "seed": 1058664851,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a23.cut.png",
+          "at": "2026-12-16T22:00:34.479Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 20
+          },
+          "note": "tiny T-rex pin on the lapel, painted then refined (denoise 0.5)"
+        },
+        {
+          "n": 24,
+          "seed": 1058664952,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a24.cut.png",
+          "at": "2026-12-16T22:00:54.774Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 20
+          },
+          "note": "tiny T-rex pin on the lapel, painted then refined (denoise 0.62)"
+        },
+        {
+          "n": 25,
+          "seed": 1058665053,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a25.cut.png",
+          "at": "2026-12-16T22:01:52.682Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 20
+          },
+          "note": "tiny T-rex pin on the lapel, painted then refined (denoise 0.3)"
+        },
+        {
+          "n": 26,
+          "seed": 1058665154,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a26.cut.png",
+          "at": "2026-12-16T22:02:12.777Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 20
+          },
+          "note": "tiny T-rex pin on the lapel, painted then refined (denoise 0.4)"
+        },
+        {
+          "n": 27,
+          "seed": 1058665255,
+          "method": "touch",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\neutral-a27.cut.png",
+          "at": "2026-12-16T22:02:59.928Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 20
+          },
+          "note": "3 big brass keys on a long cord, clearly on the chest; tiny pink T-rex pin separate on the lapel (drawn as vector, blended at denoise 0.05)",
+          "verdict": "ok"
         }
       ],
-      "chosen": 3
+      "chosen": 27
     },
     "nora/happy": {
       "attempts": [
         {
           "n": 1,
-          "seed": 1058658893,
+          "seed": 1058659297,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\happy-a1.cut.png",
-          "at": "2026-12-16T21:14:50.693Z",
+          "at": "2026-12-16T21:37:42.150Z",
           "from": {
             "item": "nora/neutral",
-            "n": 3
+            "n": 4
           }
         },
         {
           "n": 2,
-          "seed": 1058658893,
+          "seed": 1058659297,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\happy-a2.cut.png",
-          "at": "2026-12-16T21:17:51.358Z",
+          "at": "2026-12-16T21:40:24.780Z",
           "from": {
             "item": "nora/neutral",
-            "n": 3
+            "n": 4
+          }
+        },
+        {
+          "n": 3,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy-a3.cut.png",
+          "at": "2026-12-16T22:03:28.538Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          }
+        },
+        {
+          "n": 4,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy-a4.cut.png",
+          "at": "2026-12-16T22:06:25.118Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          }
+        },
+        {
+          "n": 5,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy-a5.cut.png",
+          "at": "2026-12-16T22:08:44.340Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          }
+        },
+        {
+          "n": 6,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy-a6.cut.png",
+          "at": "2026-12-16T22:11:06.115Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          }
+        },
+        {
+          "n": 7,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy-a7.cut.png",
+          "at": "2026-12-16T22:13:40.992Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
           },
           "verdict": "ok",
-          "note": "small dry closed-mouth smile"
+          "note": "blind check: read as happy (big grin)"
         }
       ],
-      "chosen": 2
+      "chosen": 7
     },
     "nora/sad": {
       "attempts": [
         {
           "n": 1,
-          "seed": 1058658893,
+          "seed": 1058659297,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\sad-a1.cut.png",
-          "at": "2026-12-16T21:15:11.413Z",
+          "at": "2026-12-16T21:38:02.583Z",
           "from": {
             "item": "nora/neutral",
-            "n": 3
+            "n": 4
           }
         },
         {
           "n": 2,
-          "seed": 1058658893,
+          "seed": 1058659297,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\sad-a2.cut.png",
-          "at": "2026-12-16T21:18:34.783Z",
+          "at": "2026-12-16T21:41:06.165Z",
           "from": {
             "item": "nora/neutral",
-            "n": 3
+            "n": 4
           }
         },
         {
           "n": 3,
-          "seed": 1058658893,
+          "seed": 1058665256,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\sad-a3.cut.png",
-          "at": "2026-12-16T21:22:06.790Z",
+          "at": "2026-12-16T22:04:09.827Z",
           "from": {
             "item": "nora/neutral",
-            "n": 3
+            "n": 27
+          }
+        },
+        {
+          "n": 4,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad-a4.cut.png",
+          "at": "2026-12-16T22:07:06.500Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          }
+        },
+        {
+          "n": 5,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad-a5.cut.png",
+          "at": "2026-12-16T22:09:25.662Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          }
+        },
+        {
+          "n": 6,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad-a6.cut.png",
+          "at": "2026-12-16T22:11:47.374Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          }
+        },
+        {
+          "n": 7,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad-a7.cut.png",
+          "at": "2026-12-16T22:14:22.319Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
           },
           "verdict": "ok",
-          "note": "clearly sad: tears, worried brows"
+          "note": "blind check: read as sad (tears, trembling frown)"
         }
       ],
-      "chosen": 3
+      "chosen": 7
     },
     "nora/scared": {
       "attempts": [
         {
           "n": 1,
-          "seed": 1058658893,
+          "seed": 1058659297,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\scared-a1.cut.png",
-          "at": "2026-12-16T21:15:32.131Z",
+          "at": "2026-12-16T21:38:23.031Z",
           "from": {
             "item": "nora/neutral",
-            "n": 3
+            "n": 4
           }
         },
         {
           "n": 2,
-          "seed": 1058658893,
+          "seed": 1058659297,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\scared-a2.cut.png",
-          "at": "2026-12-16T21:19:18.210Z",
+          "at": "2026-12-16T21:41:47.526Z",
           "from": {
             "item": "nora/neutral",
-            "n": 3
+            "n": 4
           }
         },
         {
           "n": 3,
-          "seed": 1058658893,
+          "seed": 1058665256,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\scared-a3.cut.png",
-          "at": "2026-12-16T21:22:50.166Z",
+          "at": "2026-12-16T22:04:51.310Z",
           "from": {
             "item": "nora/neutral",
-            "n": 3
+            "n": 27
           }
         },
         {
           "n": 4,
-          "seed": 1058658893,
+          "seed": 1058665256,
           "method": "face",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\scared-a4.cut.png",
-          "at": "2026-12-16T21:24:35.498Z",
+          "at": "2026-12-16T22:07:47.927Z",
           "from": {
             "item": "nora/neutral",
-            "n": 3
+            "n": 27
+          }
+        },
+        {
+          "n": 5,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\scared-a5.cut.png",
+          "at": "2026-12-16T22:10:06.996Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          }
+        },
+        {
+          "n": 6,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\scared-a6.cut.png",
+          "at": "2026-12-16T22:12:28.741Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          }
+        },
+        {
+          "n": 7,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\scared-a7.cut.png",
+          "at": "2026-12-16T22:15:03.718Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
           },
           "verdict": "ok",
-          "note": "subtle (small gasp, raised brows); weaker than the other moods, fits her restrained range"
+          "note": "blind check: read as scared (wide eyes, tiny pupils, open mouth, sweat drop)"
         }
       ],
-      "chosen": 4
+      "chosen": 7
     },
     "nora/blink": {
       "attempts": [
         {
           "n": 1,
-          "seed": 1058658893,
+          "seed": 1058659297,
           "method": "eyes",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\blink-a1.cut.png",
-          "at": "2026-12-16T21:15:52.643Z",
+          "at": "2026-12-16T21:38:42.751Z",
           "from": {
             "item": "nora/neutral",
-            "n": 3
+            "n": 4
           }
         },
         {
           "n": 2,
-          "seed": 1058658893,
+          "seed": 1058665256,
           "method": "eyes",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\blink-a2.cut.png",
-          "at": "2026-12-16T21:20:00.784Z",
+          "at": "2026-12-16T22:05:31.932Z",
           "from": {
             "item": "nora/neutral",
-            "n": 3
-          }
-        },
-        {
-          "n": 3,
-          "seed": 1058658893,
-          "method": "eyes",
-          "turbo": false,
-          "file": "stories\\test-story\\.art-work\\nora\\blink-a3.cut.png",
-          "at": "2026-12-16T21:23:32.767Z",
-          "from": {
-            "item": "nora/neutral",
-            "n": 3
+            "n": 27
           },
           "verdict": "ok",
-          "note": "both eyes closed; faint lashes on the right eye"
+          "note": "both eyes closed, rest of face unchanged"
         }
       ],
-      "chosen": 3
+      "chosen": 2
     },
     "nora/happy_blink": {
       "attempts": [
         {
           "n": 1,
-          "seed": 1058658894,
+          "seed": 1058665257,
           "method": "eyes",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\happy_blink-a1.cut.png",
-          "at": "2026-12-16T21:18:12.829Z",
+          "at": "2026-12-16T22:14:01.429Z",
           "from": {
             "item": "nora/happy",
-            "n": 2
-          }
-        },
-        {
-          "n": 2,
-          "seed": 1058658894,
-          "method": "eyes",
-          "turbo": false,
-          "file": "stories\\test-story\\.art-work\\nora\\happy_blink-a2.cut.png",
-          "at": "2026-12-16T21:23:53.856Z",
-          "from": {
-            "item": "nora/happy",
-            "n": 2
+            "n": 7
           },
           "verdict": "ok",
-          "note": "both eyes closed; faint lashes on the right eye"
+          "note": "both eyes closed, rest of face unchanged"
         }
       ],
-      "chosen": 2
+      "chosen": 1
     },
     "nora/sad_blink": {
       "attempts": [
         {
           "n": 1,
-          "seed": 1058658894,
+          "seed": 1058665257,
           "method": "eyes",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\sad_blink-a1.cut.png",
-          "at": "2026-12-16T21:22:28.250Z",
+          "at": "2026-12-16T22:14:42.778Z",
           "from": {
             "item": "nora/sad",
-            "n": 3
+            "n": 7
           },
           "verdict": "ok",
-          "note": "both eyes closed; faint lashes on the right eye"
+          "note": "both eyes closed, rest of face unchanged"
         }
       ],
       "chosen": 1
@@ -327,17 +762,17 @@
       "attempts": [
         {
           "n": 1,
-          "seed": 1058658894,
+          "seed": 1058665257,
           "method": "eyes",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\scared_blink-a1.cut.png",
-          "at": "2026-12-16T21:24:56.996Z",
+          "at": "2026-12-16T22:15:24.187Z",
           "from": {
             "item": "nora/scared",
-            "n": 4
+            "n": 7
           },
           "verdict": "ok",
-          "note": "both eyes closed; faint lashes on the right eye"
+          "note": "both eyes closed, rest of face unchanged"
         }
       ],
       "chosen": 1

@@ -269,6 +269,8 @@ function checkDesign(c: Record<string, unknown>, path: string, err: (path: strin
       if (typeof sh.where !== 'string') err(`${path}.shape.where`, 'must be text: where the shape shows (hair, shoulders, face, …)');
     }
   }
+  if (c.avoid !== undefined && (!Array.isArray(c.avoid) || c.avoid.some((x) => typeof x !== 'string')))
+    err(`${path}.avoid`, 'must be a list of texts (what the art must not show)');
   if (c.clothing !== undefined && (!Array.isArray(c.clothing) || c.clothing.some((x) => typeof x !== 'string')))
     err(`${path}.clothing`, 'must be a list of texts (3–4 pieces, each with its state)');
   if (c.palette !== undefined) {

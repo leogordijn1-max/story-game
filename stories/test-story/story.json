@@ -18,25 +18,37 @@
       "admirable": "she is completely at home in the dark: curious instead of afraid, and always one step ahead with a dry remark",
       "age": 28,
       "who": "a young woman in her late twenties, the assistant conservator of an old city museum who works the night shift; slim and fairly tall, with a lively, pretty face, bright curious amber eyes and a faint knowing look",
-      "hair": "a sleek, glossy black bob cut sharply asymmetrical, longer on the left side, with one bold silver-white streak of hair at the front that frames the left side of her face",
+      "hair": "a sleek, glossy black bob cut sharply asymmetrical, longer on the left side, parted on one side with no fringe so her whole forehead is visible, with one bold silver-white streak of hair at the front that frames the left side of her face",
       "proportion": "a long, slender neck and long legs, made even longer by a fitted coat that is belted tight at a narrow waist and falls past her knees",
-      "shape": { "form": "triangle", "where": "the sharp points of her asymmetrical bob, the high pointed collar of her coat and the tapering line from her shoulders to her belted waist" },
+      "shape": {
+        "form": "triangle",
+        "where": "the sharp points of her asymmetrical bob, the high pointed collar of her coat and the tapering line from her shoulders to her belted waist"
+      },
       "clothing": [
-        "a long, fitted trench coat in a light, cool silver grey, belted at the waist, its collar turned up and its hem a little dusty from the storerooms",
+        "a long, fitted trench coat in a light, cool silver grey, belted at the waist but worn open above the belt so her black sweater shows down to the waist, its collar turned up with a tiny pink plastic T-rex badge on the left collar tip, and its hem a little dusty from the storerooms",
         "a slim black turtleneck sweater with the sleeves pushed up to her elbows",
         "high-waisted dark trousers with a thin leather belt",
         "a pair of white cotton conservator's gloves tucked into her coat pocket"
       ],
-      "signature": "a big iron ring with a bunch of old brass keys of different sizes, hanging from a long black cord around her neck and resting in the middle of her chest, over her black sweater",
-      "contradiction": "a tiny pink plastic pin shaped like a T-rex dinosaur, no bigger than a coin, clearly a toy from the museum's children's wing, pinned flat on the upper collar of her elegant coat, not held in her hand",
-      "palette": { "main": "light cool silver grey and black, with warm brass from the keys", "accent": "a soft rose pink, only on the tiny dinosaur pin", "hex": ["#c9ccd3", "#1c1c22", "#d39ac0"] },
+      "signature": "a key necklace: a black cord around her neck with a heavy bunch of many old brass keys on one iron ring as its pendant, lying high on the middle of her chest just below her collarbones, clearly visible against her black sweater",
+      "contradiction": "that tiny pink T-rex badge on her collar, a cheap toy from the museum's children's wing, the only playful thing about her serious coat",
+      "palette": {
+        "main": "light cool silver grey and black, with warm brass from the keys",
+        "accent": "a soft rose pink, only on the tiny dinosaur pin",
+        "hex": [
+          "#c9ccd3",
+          "#1c1c22",
+          "#d39ac0"
+        ]
+      },
       "posture": "She stands relaxed and confident with her weight on one hip, one hand in her coat pocket, her other hand resting on the belt of her coat with her empty fingers relaxed, her head tilted slightly as if she knows something you don't.",
-      "expression_range": "dry and controlled: happiness is a crooked half-smile, sadness shows clearly in her eyes, fear makes her go very still",
+      "expression_range": "dry humour, but her feelings show clearly on her face, in anime style: a sly half-smile when she is pleased, open tears when she is sad, wide eyes when she is afraid",
+      "avoid": ["keys on the belt", "keys at the waist", "pin on the keys", "dinosaur on the necklace"],
       "expressions": {
         "neutral": "a calm, curious look with a hint of mischief, one eyebrow raised a fraction, her lips closed and not smiling",
-        "happy": "a dry, crooked smile: only one corner of her mouth is raised, her lips stay closed, and her eyes are narrowed with amusement",
-        "sad": "clearly sad and close to crying: her shoulders drop, her eyes are lowered and full of tears, with tears running down her cheeks, the inner ends of her eyebrows are raised high in a worried slant, and her mouth is a trembling frown with the corners pulled down",
-        "scared": "visibly frightened: she has gone very still, her eyes are opened very wide with small pupils and white showing all around the irises, her eyebrows are raised high and pulled together, her face is pale, and her mouth is slightly open in a silent gasp"
+        "happy": "clearly happy and amused: a wide, crooked grin that pulls up one side of her mouth more than the other, a small open-mouthed laugh, her eyes narrowed into happy curves and her eyebrows relaxed and raised",
+        "sad": "clearly sad and crying: tears running down both cheeks, her eyes glossy and half-lowered, the inner ends of her eyebrows raised high in a worried slant, and her mouth closed in a trembling, wobbly frown with both corners pulled down hard",
+        "scared": "terrified: her eyes opened very wide and round with tiny pupils and white showing all around the irises, her eyebrows raised high and pulled together, her face pale, a drop of sweat on her temple, and her mouth wide open in a gasp"
       }
     }
   },

@@ -80,10 +80,29 @@ function list(items: string[]): string {
 }
 
 /**
+ * The prompt for an expression drawn with the face method: only the oval around the face is redrawn, so a prompt about
+ * the outfit, pose and props only drowns the one sentence that matters. Style, who (and that they are an adult), hair,
+ * the face, and how far expressions go in this style.
+ */
+export function expressionFacePrompt(d: Design, face: string, style: string, expressionStyle?: string): string {
+  return [
+    style,
+    [
+      d.who && sentence(`A close-up of the face of ${d.who.replace(/^an? /i, 'a ')}`),
+      isAdult(d) && sentence(`Clearly an adult of ${d.age}, with a grown-up face`),
+      d.hair && sentence(`Hair: ${d.hair}`),
+    ]
+      .filter(Boolean)
+      .join(' '),
+    [sentence(`The face shows ${face}`), expressionStyle && sentence(expressionStyle)].filter(Boolean).join(' '),
+  ].join('\n');
+}
+
+/**
  * The full prompt for one image of a character.
  * `face` is the expression of this image (a mood description, or closed eyes for a blink); `isBase` for the neutral base image.
  */
-export function characterPrompt(d: Design, face: string, style: string, storyAccent?: string, isBase = false, appeal?: string, closedEyes = false): string {
+export function characterPrompt(d: Design, face: string, style: string, storyAccent?: string, isBase = false, appeal?: string, closedEyes = false, expressionStyle?: string): string {
   const parts: string[] = [];
   // 1. Style (fixed per story). The character's own accent wins over the story accent.
   const accent = d.palette?.accent ?? storyAccent;
@@ -118,6 +137,8 @@ export function characterPrompt(d: Design, face: string, style: string, storyAcc
   // The range describes how emotions show; on the calm base image it would leak in (a smile on a neutral face).
   if (d.expression_range && !isBase) body.push(sentence(`Emotions stay ${d.expression_range}`));
   body.push(sentence(`The face shows ${face}`));
+  // How far expressions go in this art style (vn-clean: clear and a little exaggerated, as in anime).
+  if (expressionStyle && !isBase && !closedEyes) body.push(sentence(expressionStyle));
   parts.push(body.join(' '));
   // 7. Frame.
   parts.push(CHARACTER_FRAME);

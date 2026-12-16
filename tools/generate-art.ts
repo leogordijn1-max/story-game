@@ -6,7 +6,10 @@
 //   npm run art -- <story> --retry <item> "<reason>"       (new seed; max attempts from config)
 //   npm run art -- <story> --pick <item> <attempt>
 //   npm run art -- <story> --recut [<character>]           (cut out again from the saved attempts; no ComfyUI needed)
-//   npm run art -- <story> --draft [<count>] [--only <name>] [--full] (concepts with random seeds, kept apart; turbo unless --full)
+//   npm run art -- <story> --touch-up <character> <cx>,<cy>,<rx>,<ry> "<reason>" [--focus "<what it must show>"] [--denoise 0.7] [--base-only]
+//                                                           (redraw one oval of the base, keep the rest)
+//   npm run art -- <story> --emotion-check <character>     (shuffled, unlabelled faces to name blind; key in a separate file)
+//   npm run art -- <story> --draft [<count>] [--only <name>] [--full] [--seeds a,b] (concepts, kept apart; turbo unless --full)
 //   npm run art -- <story> --use-seed <name> <seed>        (use a seed from the drafts for the final image)
 //   npm run art -- <story> --style-test [--only <character>] (a character in every style of tools/art/styles.json,
 //                                                           neutral + happy, turbo, into public/test/styles/; see /?dev=styles)
@@ -20,13 +23,13 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join } from 'node:path';
 import { Comfy, UserError, loadConfig } from './art/comfy';
 import type { ComfyConfig, Method } from './art/comfy';
-import { applyMask, compositeFace, contactSheet, contentBox, ellipseMask, eyeBand, faceRegion, finishBackground, finishCharacter } from './art/images';
+import { applyMask, compositeFace, contactSheet, contentBox, ellipseMask, expressionOval, eyeBand, faceRegion, finishBackground, finishCharacter } from './art/images';
 import type { Box, Face } from './art/images';
 import sharp from 'sharp';
 import { loadReport, saveReport } from './art/report';
 import type { Attempt, Report } from './art/report';
 import { SAVE_IMAGE, SAVE_MASK, buildWorkflow } from './art/workflows';
-import { ADULT_NEGATIVE, characterPrompt, checkDesign, isAdult } from './art/prompt';
+import { ADULT_NEGATIVE, characterPrompt, checkDesign, expressionFacePrompt, isAdult } from './art/prompt';
 import type { Design } from './art/prompt';
 import { ART_STYLES, DEFAULT_ART_STYLE } from '../src/engine/types';
 import type { ArtStyle } from '../src/engine/types';
@@ -75,6 +78,8 @@ interface StylePreset {
   style: string;
   /** Style of background prompts (no eyes or figures in it). */
   background: string;
+  /** How expressions are drawn in this style (added to every expression, not to the base or blinks). */
+  expressions?: string;
   negative: string;
 }
 
@@ -92,12 +97,13 @@ function readPresets(): Record<ArtStyle, StylePreset> {
 function readStyle(artStyle: ArtStyle = DEFAULT_ART_STYLE): Style {
   const preset = readPresets()[artStyle];
   if (!preset) throw new UserError(`Unknown artStyle "${artStyle}". Known: ${ART_STYLES.join(', ')}.`);
-  return { style: preset.style, background: preset.background ?? preset.style, negative: preset.negative };
+  return { style: preset.style, background: preset.background ?? preset.style, expressions: preset.expressions, negative: preset.negative };
 }
 
 interface Style {
   style: string;
   background: string;
+  expressions?: string;
   negative: string;
 }
 
@@ -114,6 +120,7 @@ let appealOf: (id: string) => string | undefined = () => undefined;
 function negativeFor(id: string, base: string, face = ''): string {
   const extra: string[] = [];
   if (isAdult(designs[id])) extra.push(ADULT_NEGATIVE);
+  if (designs[id].avoid?.length) extra.push(designs[id].avoid!.join(', '));
   if (face && !/smil|grin|laugh/i.test(face)) extra.push('smile, smiling, grin');
   if (/lips (stay |are |kept )?closed|closed lips|lips pressed|mouth (stays )?closed/i.test(face)) extra.push('teeth, open mouth, wide grin');
   return [base, ...extra].join(', ');
@@ -152,7 +159,13 @@ async function main(): Promise<void> {
     if (!designs[id]) throw new UserError(`No character "${id}" in assets.json.`);
     const closes = blinkOf(mood);
     if (!closes && mood !== BASE && !designs[id].expressions?.[mood]) throw new UserError(`"${id}" has no expression "${mood}" in story.json.`);
-    console.log(characterPrompt(designs[id], faceText(id, mood), readStyle(artStyle).style, assets.accent, mood === BASE, appealOf(id), !!closes));
+    const st = readStyle(artStyle);
+    const faceMethod = !closes && mood !== BASE && ((option('method')?.[0] as Method) ?? loadConfig().expressions.method) === 'face';
+    console.log(
+      faceMethod
+        ? expressionFacePrompt(designs[id], faceText(id, mood), st.style, st.expressions)
+        : characterPrompt(designs[id], faceText(id, mood), st.style, assets.accent, mood === BASE, appealOf(id), !!closes, st.expressions),
+    );
     console.log(`\nNegative: ${(closes ? negativeFor(id, `${readStyle(artStyle).negative}, ${OPEN_EYES_NEGATIVE}`) : negativeFor(id, readStyle(artStyle).negative, faceText(id, mood)))}`);
     return;
   }
@@ -189,6 +202,9 @@ async function main(): Promise<void> {
     console.log(`${item}: now using attempt ${a.n}.`);
     return;
   }
+
+  const emotionCheck = option('emotion-check')?.[0];
+  if (emotionCheck) return doEmotionCheck(storyId, assets, emotionCheck);
 
   const faceCheck = option('face-check')?.[0];
   if (faceCheck) {
@@ -256,6 +272,9 @@ async function main(): Promise<void> {
     const n = Number(argv[draft + 1]);
     return doDraft(ctx, Number.isInteger(n) && n > 0 ? n : config.draftCount);
   }
+
+  const touchUp = option('touch-up', 3);
+  if (touchUp) return doTouchUp(ctx, touchUp[0], touchUp[1] ?? '', touchUp[2] ?? '');
 
   const retry = option('retry', 2);
   if (retry) return doRetry(ctx, retry[0], retry[1] ?? '');
@@ -424,10 +443,14 @@ async function generate(ctx: Ctx, item: string, n: number, retry = false): Promi
     const [id, mood] = item.split('/');
     const c = assets.characters![id];
     const closes = blinkOf(mood); // the mood this blink closes the eyes of
-    const positive = characterPrompt(designs[id], faceText(id, mood), style.style, assets.accent, mood === BASE, appealOf(id), !!blinkOf(mood));
     const isBase = mood === BASE;
     // Blinks always redraw only the eyes of their own expression; expressions use the chosen method.
     const method = isBase ? 'text' : closes ? 'eyes' : ctx.method;
+    // The face method redraws only the face, so it gets a short face prompt: in the full prompt the expression drowns.
+    const positive =
+      method === 'face'
+        ? expressionFacePrompt(designs[id], faceText(id, mood), style.style, style.expressions)
+        : characterPrompt(designs[id], faceText(id, mood), style.style, assets.accent, isBase, appealOf(id), !!closes, style.expressions);
     let init: { image: string; denoise: number; mask?: string } | undefined;
     let seed = c.seed! + offset;
     let inpaint: { flat: Buffer; cut: Buffer; mask: Buffer } | undefined;
@@ -443,7 +466,7 @@ async function generate(ctx: Ctx, item: string, n: number, retry = false): Promi
         const source = sourceImages(src);
         const { width, height } = await sharp(source.cut).metadata();
         const ellipse = readEllipse(ctx.storyId, id);
-        const mask = await ellipseMask(width!, height!, method === 'eyes' ? eyeBand(ellipse) : ellipse);
+        const mask = await ellipseMask(width!, height!, method === 'eyes' ? eyeBand(ellipse) : expressionOval(ellipse));
         inpaint = { ...source, mask };
         const image = await ctx.comfy.upload(source.flat, `story-game-${ctx.storyId}-${id}-${closes ?? BASE}-source.png`);
         const maskName = await ctx.comfy.upload(mask, `story-game-${ctx.storyId}-${id}-${method}-mask.png`);
@@ -514,7 +537,7 @@ async function writeFaceCheck(dir: string, cutFile: string): Promise<[string, st
   const raw = readFileSync(cutFile.replace(/\.cut\.png$/, '.raw.png'));
   const out = join(dir, 'face-check.png');
   const eyesOut = join(dir, 'eye-check.png');
-  await sharp(raw).composite([{ input: await ellipseMask(width!, height!, face), blend: 'screen' }]).toFile(out);
+  await sharp(raw).composite([{ input: await ellipseMask(width!, height!, expressionOval(face)), blend: 'screen' }]).toFile(out);
   await sharp(raw).composite([{ input: await ellipseMask(width!, height!, eyeBand(face)), blend: 'screen' }]).toFile(eyesOut);
   return [out, eyesOut];
 }
@@ -525,6 +548,115 @@ async function finishItem(ctx: RecutCtx, item: string, file: string, cut: Buffer
   const final = await finishCharacter(cut, box, ctx.config.character.height);
   write(`${file}.final.webp`, final);
   if (inGame) write(targetPath(ctx.storyId, item, ctx.assets), final);
+}
+
+// ---------- emotion check ----------
+
+/**
+ * A blind check of the expressions: the faces of every mood (no blinks), shuffled and numbered, without names,
+ * on a dark sheet. The key goes to a separate file: name every emotion from the sheet first, then compare.
+ */
+async function doEmotionCheck(storyId: string, assets: Assets, id: string): Promise<void> {
+  const c = assets.characters?.[id];
+  if (!c) throw new UserError(`No character "${id}" in assets.json.`);
+  const dir = join(artDir(storyId), 'characters', id);
+  const moods = [BASE, ...moodsOf(id)].filter((m) => existsSync(join(dir, `${m}.webp`)));
+  if (moods.length < 2) throw new UserError(`"${id}" needs at least two moods in ${dir}.`);
+  const work = join(workDir(storyId), id);
+  const face = readEllipse(storyId, id);
+  const box = JSON.parse(readFileSync(join(work, 'crop.json'), 'utf8')) as Box;
+  const order = moods.map((m) => ({ m, r: Math.random() })).sort((a, b) => a.r - b.r).map((x) => x.m);
+  const tiles = await Promise.all(
+    order.map(async (m, i) => {
+      const img = readFileSync(join(dir, `${m}.webp`));
+      const { width, height } = await sharp(img).metadata();
+      const s = height! / box.height; // the final image is the crop box scaled to this height
+      const fx = (face.cx - box.left) * s, fy = (face.cy - box.top) * s;
+      const half = Math.round(Math.max(face.rx, face.ry) * 1.5 * s);
+      const left = Math.max(0, Math.round(fx - half)), top = Math.max(0, Math.round(fy - half));
+      const size = Math.min(half * 2, width! - left, height! - top);
+      const crop = await sharp(img).extract({ left, top, width: size, height: size }).resize(360, 360).png().toBuffer();
+      const label = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="40"><text x="180" y="30" font-family="sans-serif" font-size="26" fill="#eee" text-anchor="middle">${i + 1}</text></svg>`);
+      return sharp({ create: { width: 360, height: 400, channels: 4, background: { r: 24, g: 24, b: 28, alpha: 1 } } })
+        .composite([{ input: crop, left: 0, top: 0 }, { input: label, left: 0, top: 360 }])
+        .png()
+        .toBuffer();
+    }),
+  );
+  const sheet = join(work, 'emotion-check.png');
+  // A new key file per run (old ones removed), so whoever checks never sees the key of this round by accident.
+  for (const f of readdirSync(work)) if (/^emotion-check-key.*\.json$/.test(f)) rmSync(join(work, f));
+  const key = join(work, `emotion-check-key-${Date.now()}.json`);
+  write(sheet, await contactSheet(tiles, 400, { r: 24, g: 24, b: 28 }));
+  write(key, JSON.stringify(Object.fromEntries(order.map((m, i) => [i + 1, m])), null, 2) + '\n');
+  console.log(`Sheet: ${sheet}\nName the emotion of every number first (without the mood names), then compare with: ${key}`);
+}
+
+// ---------- touch-up ----------
+
+/**
+ * Redraws one area of a character's base (an oval, in pixels of the base image as face-check.png shows it) with the
+ * current prompt, and keeps everything else pixel for pixel: to fix a prop or a piece of clothing without losing the face.
+ * It becomes a new attempt of the base; the expressions and blinks are drawn again from it.
+ */
+async function doTouchUp(ctx: Ctx, id: string, area: string, reason: string): Promise<void> {
+  const item = `${id}/${BASE}`;
+  const c = ctx.assets.characters?.[id];
+  if (!c || !designs[id]) throw new UserError(`No character "${id}" in assets.json.`);
+  const [cx, cy, rx, ry] = area.split(',').map(Number);
+  if (![cx, cy, rx, ry].every((v) => Number.isFinite(v) && v >= 0))
+    throw new UserError('Usage: --touch-up <character> <cx>,<cy>,<rx>,<ry> "<reason>"  (an oval in pixels of the base image; see face-check.png)');
+  const src = chosenAttempt(ctx.report, item);
+  if (!src) throw new UserError(`Make ${item} first.`);
+  await ctx.comfy.ensureBackgroundRemoval();
+  const start = Date.now();
+  const it = ctx.report.items[item];
+  const n = it.attempts.length + 1;
+  const source = sourceImages(src);
+  const { width, height } = await sharp(source.cut).metadata();
+  const mask = await ellipseMask(width!, height!, { cx, cy, rx, ry }, 0.25);
+  const image = await ctx.comfy.upload(source.flat, `story-game-${ctx.storyId}-${id}-touch-source.png`);
+  const maskName = await ctx.comfy.upload(mask, `story-game-${ctx.storyId}-${id}-touch-mask.png`);
+  // --focus "<text>": a prompt for just this area (the style plus what the area must show). A small area follows a short,
+  // local prompt much better than the whole character, whose other details (a pin, a prop) get crammed into the area.
+  const focus = option('focus')?.[0];
+  const positive = focus
+    ? `${ctx.style.style}\n${isAdult(designs[id]) ? 'Clearly an adult. ' : ''}${focus.replace(/\.?$/, '.')}`
+    : characterPrompt(designs[id], faceText(id, BASE), ctx.style.style, ctx.assets.accent, true, appealOf(id));
+  const seed = src.seed + 101 * n; // a new seed for the redrawn area, still reproducible
+  process.stdout.write(`  ${item} (attempt ${n}, touch-up of ${area}, seed ${seed}) … `);
+  const out = await ctx.comfy.run(
+    buildWorkflow(ctx.config, {
+      kind: 'character',
+      positive,
+      negative: negativeFor(id, ctx.style.negative, faceText(id, BASE)),
+      seed,
+      turbo: ctx.turbo,
+      init: { image, mask: maskName, denoise: Number(option('denoise')?.[0]) || (ctx.config.expressions.touchDenoise ?? 0.8) },
+      removeBackground: false,
+    }),
+    [SAVE_IMAGE],
+  );
+  const file = `${join(workDir(ctx.storyId), id, BASE)}-a${n}`;
+  write(`${file}.raw.png`, out[SAVE_IMAGE]);
+  write(`${file}.inpaint.png`, mask);
+  const result = await compositeFace(source.flat, source.cut, out[SAVE_IMAGE], mask);
+  write(`${file}.flat.png`, result.flat);
+  write(`${file}.cut.png`, result.cut);
+  await finishItem(ctx, item, file, result.cut);
+  it.attempts.push({ n, seed, method: 'touch', turbo: ctx.turbo, file: `${file}.cut.png`, at: new Date().toISOString(), from: { item, n: src.n }, note: reason });
+  it.chosen = n;
+  ctx.done.add(item);
+  ctx.save();
+  console.log(`done in ${seconds(start)}`);
+  // --base-only: try the area first; the expressions and blinks still show the old base until they are made again.
+  if (flag('base-only')) {
+    console.log(`  Only the base changed. When it is right: npm run art -- ${ctx.storyId} --only ${item} --force is NOT needed; run --touch-up again without --base-only, or remake each mood with --only ${id}/<mood> --force.`);
+    return;
+  }
+  await remakeDependants(ctx, item);
+  await writeSheet(ctx, id);
+  ctx.save();
 }
 
 // ---------- recut ----------
@@ -549,7 +681,7 @@ async function doRecut(ctx: RecutCtx, only?: string): Promise<void> {
         }
         let cut: Buffer;
         // Inpainted attempts (face, eyes) are put over their source again; the others have their own background mask.
-        if (a.method !== 'face' && a.method !== 'eyes') {
+        if (a.method !== 'face' && a.method !== 'eyes' && a.method !== 'touch') {
           if (!existsSync(`${file}.mask.png`)) {
             console.log(`  ${item} attempt ${a.n}: no saved mask, skipped`);
             continue;
@@ -594,8 +726,10 @@ async function doDraft(ctx: Ctx, count: number): Promise<void> {
       : `${style.background}${accent} ${assets.backgrounds![name].prompt} A wide establishing shot of the empty place, with no people in it.`;
     const dir = join(workDir(ctx.storyId), 'drafts', name);
     const images: { seed: number; image: Buffer }[] = [];
-    for (let i = 0; i < count; i++) {
-      const seed = randomSeed();
+    // --seeds a,b,c: try these seeds first (for example the current one, to see what a prompt change does to it).
+    const given = (option('seeds')?.[0] ?? '').split(',').map(Number).filter((x) => Number.isInteger(x) && x >= 0);
+    for (let i = 0; i < Math.max(count, given.length); i++) {
+      const seed = given[i] ?? randomSeed();
       const start = Date.now();
       process.stdout.write(`  draft ${name} ${i + 1}/${count} (${flag('full') ? 'full model' : 'turbo'}, seed ${seed}) … `);
       const job = { kind: c ? ('character' as const) : ('background' as const), positive, negative: c ? negativeFor(name, style.negative, faceText(name, BASE)) : `${style.negative}, ${BACKGROUND_NEGATIVE}`, seed, turbo: !flag('full'), removeBackground: false };
@@ -674,13 +808,13 @@ async function doStyleTest(ctx: Ctx): Promise<void> {
     // The other moods: redraw only the face oval of the base.
     const face = readEllipse(ctx.storyId, join('styles', key, id));
     const { width, height } = await sharp(cut).metadata();
-    const mask = await ellipseMask(width!, height!, face);
+    const mask = await ellipseMask(width!, height!, expressionOval(face));
     const image = await ctx.comfy.upload(raw, `story-game-style-${key}-${id}-source.png`);
     const maskName = await ctx.comfy.upload(mask, `story-game-style-${key}-${id}-mask.png`);
     for (const mood of moods) {
       start = Date.now();
       process.stdout.write(`  ${key} ${s.name}: ${id}/${mood} (face, turbo) … `);
-      const moodPrompt = characterPrompt(designs[id], faceText(id, mood), s.style, assets.accent, false, appealOf(id));
+      const moodPrompt = characterPrompt(designs[id], faceText(id, mood), s.style, assets.accent, false, appealOf(id), false, s.expressions);
       const res = await ctx.comfy.run(
         buildWorkflow(config, {
           kind: 'character',

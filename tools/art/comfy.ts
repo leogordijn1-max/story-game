@@ -10,8 +10,8 @@ export interface ComfyConfig {
   nodes: Record<'positive' | 'negative' | 'sampler' | 'size' | 'turbo' | 'save' | 'vae' | 'decode', string>;
   character: { aspectRatio: string; megapixels: number; height: number };
   background: { aspectRatio: string; megapixels: number; width: number; height: number };
-  /** Expressions: method and denoise. Blinks always redraw a band over the eyes, with faceBlinkDenoise. */
-  expressions: { method: Method; denoise: number; faceDenoise: number; faceBlinkDenoise: number };
+  /** Expressions: method and denoise. Blinks always redraw a band over the eyes, with faceBlinkDenoise; --touch-up uses touchDenoise. */
+  expressions: { method: Method; denoise: number; faceDenoise: number; faceBlinkDenoise: number; touchDenoise?: number };
   backgroundRemoval: { model: string; resolution: number };
   /** Clean-up of the cut-out edge: shrink the mask (pixels) and soften it (blur in pixels). */
   cutout: { shrink: number; feather: number };
