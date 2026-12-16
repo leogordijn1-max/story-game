@@ -293,15 +293,6 @@ export const expressionOval = (face: Face): Ellipse => {
   return { cx: face.eyeX ?? face.cx, cy: (top + bottom) / 2, rx: Math.max(face.rx * 0.95, (face.eyeRx ?? 0) * 1.4), ry: (bottom - top) / 2 };
 };
 
-/** A narrow band over the eyes inside the face oval: for the blink, so brows, nose and mouth stay exactly the source. */
-export const eyeBand = (face: Face): Ellipse =>
-  face.eyeY !== undefined && face.faceH !== undefined
-    ? face.eyeX !== undefined && face.eyeRx !== undefined
-      ? // Centred on the eyes themselves, a bit wider than the outer corners; anime eyes are tall.
-        { cx: face.eyeX, cy: face.eyeY, rx: Math.max(face.eyeRx * 1.35, face.rx * 0.8), ry: face.faceH * 0.18 }
-      : { cx: face.cx, cy: face.eyeY, rx: face.rx * 1.2, ry: face.faceH * 0.15 }
-    : { cx: face.cx, cy: face.cy - face.ry * 0.12, rx: face.rx * 0.95, ry: face.ry * 0.19 }; // faces found by the old method
-
 /** A soft white ellipse on black, as a PNG of the given size (an inpaint mask). */
 export async function ellipseMask(width: number, height: number, e: Ellipse, feather = 0.18): Promise<Buffer> {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">

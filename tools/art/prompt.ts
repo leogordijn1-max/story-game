@@ -84,17 +84,21 @@ function list(items: string[]): string {
  * the outfit, pose and props only drowns the one sentence that matters. Style, who (and that they are an adult), hair,
  * the face, and how far expressions go in this style.
  */
-export function expressionFacePrompt(d: Design, face: string, style: string, expressionStyle?: string): string {
+export function expressionFacePrompt(d: Design, face: string, style: string, expressionStyle?: string, closedEyes = false): string {
+  // A blink: every other sentence about eyes would keep them open, so only the closed eyes remain.
+  const noEyes = (p: string) => (closedEyes ? p.split(/(?<=[.!?])\s+/).filter((s) => !/\beyes?\b/i.test(s)).join(' ') : p);
   return [
-    style,
+    noEyes(style),
     [
       d.who && sentence(`A close-up of the face of ${d.who.replace(/^an? /i, 'a ')}`),
       isAdult(d) && sentence(`Clearly an adult of ${d.age}, with a grown-up face`),
       d.hair && sentence(`Hair: ${d.hair}`),
     ]
       .filter(Boolean)
+      .map((p) => noEyes(p as string))
+      .filter(Boolean)
       .join(' '),
-    [sentence(`The face shows ${face}`), expressionStyle && sentence(expressionStyle)].filter(Boolean).join(' '),
+    [sentence(`The face shows ${face}`), !closedEyes && expressionStyle && sentence(expressionStyle)].filter(Boolean).join(' '),
   ].join('\n');
 }
 

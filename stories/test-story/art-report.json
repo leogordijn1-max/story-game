@@ -503,9 +503,37 @@
           },
           "verdict": "ok",
           "note": "blind check: read as happy (big grin)"
+        },
+        {
+          "n": 8,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy-a8.cut.png",
+          "at": "2026-12-16T22:30:43.590Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          },
+          "verdict": "rejected",
+          "note": "too sweet and symmetric for her dry character: needs a lopsided smirk"
+        },
+        {
+          "n": 9,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy-a9.cut.png",
+          "at": "2026-12-16T22:47:46.199Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          },
+          "verdict": "ok",
+          "note": "lopsided closed-mouth smirk; fits her dry, knowing vibe (not blind: seen while choosing)"
         }
       ],
-      "chosen": 7
+      "chosen": 9
     },
     "nora/sad": {
       "attempts": [
@@ -593,7 +621,7 @@
             "n": 27
           },
           "verdict": "ok",
-          "note": "blind check: read as sad (tears, trembling frown)"
+          "note": "blind check: read as sad (tears)"
         }
       ],
       "chosen": 7
@@ -685,9 +713,23 @@
           },
           "verdict": "ok",
           "note": "blind check: read as scared (wide eyes, tiny pupils, open mouth, sweat drop)"
+        },
+        {
+          "n": 8,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\scared-a8.cut.png",
+          "at": "2026-12-16T22:31:46.878Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          },
+          "verdict": "ok",
+          "note": "blind check: read as scared/worried; raised inner brows, amber eyes, small open mouth, not angry"
         }
       ],
-      "chosen": 7
+      "chosen": 8
     },
     "nora/blink": {
       "attempts": [
@@ -716,28 +758,114 @@
           },
           "verdict": "ok",
           "note": "both eyes closed, rest of face unchanged"
-        }
-      ],
-      "chosen": 2
-    },
-    "nora/happy_blink": {
-      "attempts": [
+        },
         {
-          "n": 1,
-          "seed": 1058665257,
+          "n": 3,
+          "seed": 1058665255,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\blink-a3.cut.png",
+          "at": "2026-12-16T22:34:54.424Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: right eye still open (171 eye-white/iris pixels, source 327) | try 2: right eye still open (236 eye-white/iris pixels, source 327) | try 3: right eye still open (154 eye-white/iris pixels, source 327))"
+        },
+        {
+          "n": 4,
+          "seed": 1058665256,
           "method": "eyes",
           "turbo": false,
-          "file": "stories\\test-story\\.art-work\\nora\\happy_blink-a1.cut.png",
-          "at": "2026-12-16T22:14:01.429Z",
+          "file": "stories\\test-story\\.art-work\\nora\\blink-a4.cut.png",
+          "at": "2026-12-16T22:36:18.730Z",
           "from": {
-            "item": "nora/happy",
-            "n": 7
+            "item": "nora/neutral",
+            "n": 27
           },
-          "verdict": "ok",
-          "note": "both eyes closed, rest of face unchanged"
+          "note": "check passed on try 1"
+        },
+        {
+          "n": 5,
+          "seed": 1058665255,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\blink-a5.cut.png",
+          "at": "2026-12-16T22:51:24.605Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: lines around the eyes faded (30 of 97 dark pixels: a brow or crease); left eye still open (21 iris pixels, source 68) | try 2: lines around the eyes faded (35 of 97 dark pixels: a brow or crease) | try 3: lines around the eyes faded (26 of 97 dark pixels: a brow or crease); right eye still open (22 iris pixels, source 91))"
+        },
+        {
+          "n": 6,
+          "seed": 1058665255,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\blink-a6.cut.png",
+          "at": "2026-12-16T22:55:11.722Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: left eye still open (21 iris pixels, source 68) | try 2: skin colour around the eyes changed (average 30) | try 3: right eye still open (22 iris pixels, source 91))"
+        },
+        {
+          "n": 7,
+          "seed": 1058665256,
+          "method": "eyes",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\blink-a7.cut.png",
+          "at": "2026-12-16T22:58:25.969Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          },
+          "note": "check passed on try 1"
+        },
+        {
+          "n": 8,
+          "seed": 1058665256,
+          "method": "eyes",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\blink-a8.cut.png",
+          "at": "2026-12-16T23:03:57.572Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          },
+          "note": "check passed on try 1"
+        },
+        {
+          "n": 9,
+          "seed": 1058665255,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\blink-a9.cut.png",
+          "at": "2026-12-16T23:07:26.581Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: right eye: a dark blot (5 columns) | try 2: right eye: a dark blot (3 columns) | try 3: left eye: lash line colour differs from the source (distance 39); left eye: a dark blot (4 columns); right eye: lash line colour differs from the source (distance 38))"
+        },
+        {
+          "n": 10,
+          "seed": 1058665255,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\blink-a10.cut.png",
+          "at": "2026-12-16T23:08:46.626Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
+          },
+          "note": "AI blinks failed the check 3x (brows faded, eye shadow, blots); squeezed shut without AI: both eyes shut, nothing else changed",
+          "verdict": "ok"
         }
       ],
-      "chosen": 1
+      "chosen": 10
     },
     "nora/sad_blink": {
       "attempts": [
@@ -754,28 +882,300 @@
           },
           "verdict": "ok",
           "note": "both eyes closed, rest of face unchanged"
+        },
+        {
+          "n": 2,
+          "seed": 1058665256,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad_blink-a2.cut.png",
+          "at": "2026-12-16T22:33:52.250Z",
+          "from": {
+            "item": "nora/sad",
+            "n": 7
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: left eye: lash line 2px thick, source 7px | try 2: left eye still open (93 eye-white/iris pixels, source 209); right eye still open (182 eye-white/iris pixels, source 667) | try 3: left eye still open (58 eye-white/iris pixels, source 209))"
+        },
+        {
+          "n": 3,
+          "seed": 1058769986,
+          "method": "eyes",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad_blink-a3.cut.png",
+          "at": "2026-12-16T22:38:03.475Z",
+          "from": {
+            "item": "nora/sad",
+            "n": 7
+          },
+          "note": "check passed on try 2 (try 1: skin around the eyes became something else (9%); left eye still open (34 iris pixels, source 131); right eye still open (30 iris pixels, source 236))"
+        },
+        {
+          "n": 4,
+          "seed": 1058665256,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad_blink-a4.cut.png",
+          "at": "2026-12-16T22:41:15.344Z",
+          "from": {
+            "item": "nora/sad",
+            "n": 7
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: skin around the eyes became something else (9%); the area around the eyes changed (14% of it: brows, creases or skin); left eye still open (34 iris pixels, source 131); right eye still open (30 iris pixels, source 236) | try 2: the area around the eyes changed (13% of it: brows, creases or skin) | try 3: the area around the eyes changed (11% of it: brows, creases or skin); left eye still open (26 iris pixels, source 131); right eye still open (36 iris pixels, source 236); right eye: lash line colour differs from the source (distance 50))"
+        },
+        {
+          "n": 5,
+          "seed": 1058665256,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad_blink-a5.cut.png",
+          "at": "2026-12-16T22:44:20.265Z",
+          "from": {
+            "item": "nora/sad",
+            "n": 7
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: lines around the eyes faded (52 of 87 dark pixels: a brow or crease); skin colour around the eyes changed (average 32); left eye still open (26 iris pixels, source 131); right eye still open (54 iris pixels, source 236); right eye: lash line colour differs from the source (distance 45) | try 2: lines around the eyes faded (33 of 87 dark pixels: a brow or crease) | try 3: lines around the eyes faded (31 of 87 dark pixels: a brow or crease); left eye still open (31 iris pixels, source 131); left eye: lash line colour differs from the source (distance 43); right eye still open (41 iris pixels, source 236); right eye: lash line colour differs from the source (distance 50))"
+        },
+        {
+          "n": 6,
+          "seed": 1058665256,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad_blink-a6.cut.png",
+          "at": "2026-12-16T22:46:51.372Z",
+          "from": {
+            "item": "nora/sad",
+            "n": 7
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: lines around the eyes faded (51 of 87 dark pixels: a brow or crease); skin colour around the eyes changed (average 34); left eye still open (52 iris pixels, source 131); right eye still open (44 iris pixels, source 236) | try 2: lines around the eyes faded (30 of 87 dark pixels: a brow or crease); left eye still open (91 iris pixels, source 131); left eye: extra lines (12 of 33 columns); right eye still open (83 iris pixels, source 236); right eye: extra lines (12 of 43 columns) | try 3: lines around the eyes faded (31 of 87 dark pixels: a brow or crease); skin colour around the eyes changed (average 36); right eye still open (31 iris pixels, source 236))"
+        },
+        {
+          "n": 7,
+          "seed": 1058665256,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad_blink-a7.cut.png",
+          "at": "2026-12-16T22:53:29.849Z",
+          "from": {
+            "item": "nora/sad",
+            "n": 7
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: skin around the eyes became something else (8%); lines around the eyes faded (146 of 186 dark pixels: a brow or crease); left eye still open (25 iris pixels, source 131); right eye still open (25 iris pixels, source 234) | try 2: lines around the eyes faded (165 of 186 dark pixels: a brow or crease) | try 3: lines around the eyes faded (133 of 186 dark pixels: a brow or crease); skin colour around the eyes changed (average 31); left eye still open (23 iris pixels, source 131); right eye still open (27 iris pixels, source 234))"
+        },
+        {
+          "n": 8,
+          "seed": 1058769986,
+          "method": "eyes",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad_blink-a8.cut.png",
+          "at": "2026-12-16T22:56:57.136Z",
+          "from": {
+            "item": "nora/sad",
+            "n": 7
+          },
+          "note": "check passed on try 2 (try 1: skin around the eyes became something else (11%); skin colour around the eyes changed (average 42); left eye still open (25 iris pixels, source 131); right eye still open (25 iris pixels, source 234))"
+        },
+        {
+          "n": 9,
+          "seed": 1058769986,
+          "method": "eyes",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad_blink-a9.cut.png",
+          "at": "2026-12-16T22:59:29.224Z",
+          "from": {
+            "item": "nora/sad",
+            "n": 7
+          },
+          "note": "check passed on try 2 (try 1: skin around the eyes became something else (11%); skin colour around the eyes changed (average 42))"
+        },
+        {
+          "n": 10,
+          "seed": 1058665256,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad_blink-a10.cut.png",
+          "at": "2026-12-16T23:02:15.684Z",
+          "from": {
+            "item": "nora/sad",
+            "n": 7
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: skin around the eyes became something else (11%); skin colour around the eyes changed (average 42); left eye: colours that are neither skin nor lash (11%: eye shadow, blush or a new shape); right eye: colours that are neither skin nor lash (20%: eye shadow, blush or a new shape) | try 2: left eye: colours that are neither skin nor lash (8%: eye shadow, blush or a new shape) | try 3: skin colour around the eyes changed (average 43); left eye: lash line colour differs from the source (distance 38))"
+        },
+        {
+          "n": 11,
+          "seed": 1058665256,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad_blink-a11.cut.png",
+          "at": "2026-12-16T23:06:02.610Z",
+          "from": {
+            "item": "nora/sad",
+            "n": 7
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: skin around the eyes became something else (11%); skin colour around the eyes changed (average 42); left eye: colours that are neither skin nor lash (11%: eye shadow, blush or a new shape); right eye: colours that are neither skin nor lash (20%: eye shadow, blush or a new shape) | try 2: left eye: colours that are neither skin nor lash (8%: eye shadow, blush or a new shape) | try 3: skin colour around the eyes changed (average 43); left eye: lash line colour differs from the source (distance 38))"
+        },
+        {
+          "n": 12,
+          "seed": 1058665256,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\sad_blink-a12.cut.png",
+          "at": "2026-12-16T23:10:47.367Z",
+          "from": {
+            "item": "nora/sad",
+            "n": 7
+          },
+          "note": "AI blinks failed the check 3x (brows faded, eye shadow, blots); squeezed shut without AI: both eyes shut, nothing else changed",
+          "verdict": "ok"
         }
       ],
-      "chosen": 1
+      "chosen": 12
     },
     "nora/scared_blink": {
       "attempts": [
         {
           "n": 1,
-          "seed": 1058665257,
+          "seed": 1058769986,
           "method": "eyes",
           "turbo": false,
           "file": "stories\\test-story\\.art-work\\nora\\scared_blink-a1.cut.png",
-          "at": "2026-12-16T22:15:24.187Z",
+          "at": "2026-12-16T22:32:28.832Z",
           "from": {
             "item": "nora/scared",
-            "n": 7
+            "n": 8
+          },
+          "note": "check passed on try 2 (try 1: right eye still open (150 eye-white/iris pixels, source 318))"
+        },
+        {
+          "n": 2,
+          "seed": 1058665257,
+          "method": "eyes",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\scared_blink-a2.cut.png",
+          "at": "2026-12-16T22:38:25.573Z",
+          "from": {
+            "item": "nora/scared",
+            "n": 8
+          },
+          "note": "check passed on try 1"
+        }
+      ],
+      "chosen": 2
+    },
+    "nora/laugh": {
+      "attempts": [
+        {
+          "n": 1,
+          "seed": 1058665256,
+          "method": "face",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\laugh-a1.cut.png",
+          "at": "2026-12-16T22:32:50.258Z",
+          "from": {
+            "item": "nora/neutral",
+            "n": 27
           },
           "verdict": "ok",
-          "note": "both eyes closed, rest of face unchanged"
+          "note": "blind check: read as laughing; a rare big laugh, as expression_range says"
         }
       ],
       "chosen": 1
+    },
+    "nora/happy_blink": {
+      "attempts": [
+        {
+          "n": 1,
+          "seed": 1058665256,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy_blink-a1.cut.png",
+          "at": "2026-12-16T22:48:48.743Z",
+          "from": {
+            "item": "nora/happy",
+            "n": 9
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: lines around the eyes faded (60 of 95 dark pixels: a brow or crease); left eye still open (41 iris pixels, source 188); left eye: no lash line across the eye (18 of 49 columns); right eye: lash line colour differs from the source (distance 67) | try 2: skin around the eyes became something else (48%); lines around the eyes faded (55 of 95 dark pixels: a brow or crease) | try 3: lines around the eyes faded (48 of 95 dark pixels: a brow or crease); left eye still open (83 iris pixels, source 188); left eye: lash line colour differs from the source (distance 59); right eye still open (53 iris pixels, source 201); right eye: lash line colour differs from the source (distance 53))"
+        },
+        {
+          "n": 2,
+          "seed": 1058665256,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy_blink-a2.cut.png",
+          "at": "2026-12-16T22:52:26.742Z",
+          "from": {
+            "item": "nora/happy",
+            "n": 9
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: lines around the eyes faded (111 of 157 dark pixels: a brow or crease); left eye still open (21 iris pixels, source 179); right eye still open (33 iris pixels, source 198) | try 2: lines around the eyes faded (81 of 157 dark pixels: a brow or crease); skin colour around the eyes changed (average 33); left eye still open (88 iris pixels, source 179); right eye still open (48 iris pixels, source 198) | try 3: lines around the eyes faded (102 of 157 dark pixels: a brow or crease); skin colour around the eyes changed (average 31); left eye still open (104 iris pixels, source 179); left eye: lash line colour differs from the source (distance 54); right eye still open (115 iris pixels, source 198); right eye: lash line colour differs from the source (distance 42))"
+        },
+        {
+          "n": 3,
+          "seed": 1058665256,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy_blink-a3.cut.png",
+          "at": "2026-12-16T22:56:14.638Z",
+          "from": {
+            "item": "nora/happy",
+            "n": 9
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: lines around the eyes faded (33 of 35 dark pixels: a brow or crease); skin colour around the eyes changed (average 32); left eye still open (21 iris pixels, source 179); right eye still open (33 iris pixels, source 198) | try 2: lines around the eyes faded (23 of 35 dark pixels: a brow or crease); skin colour around the eyes changed (average 39); left eye still open (88 iris pixels, source 179); right eye still open (48 iris pixels, source 198) | try 3: lines around the eyes faded (33 of 35 dark pixels: a brow or crease); skin colour around the eyes changed (average 38); left eye still open (104 iris pixels, source 179); left eye: lash line colour differs from the source (distance 54); right eye still open (115 iris pixels, source 198); right eye: lash line colour differs from the source (distance 42))"
+        },
+        {
+          "n": 4,
+          "seed": 1058665257,
+          "method": "eyes",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy_blink-a4.cut.png",
+          "at": "2026-12-16T22:58:47.395Z",
+          "from": {
+            "item": "nora/happy",
+            "n": 9
+          },
+          "note": "check passed on try 1"
+        },
+        {
+          "n": 5,
+          "seed": 1058665256,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy_blink-a5.cut.png",
+          "at": "2026-12-16T23:01:13.522Z",
+          "from": {
+            "item": "nora/happy",
+            "n": 9
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: right eye: colours that are neither skin nor lash (14%: eye shadow, blush or a new shape) | try 2: skin colour around the eyes changed (average 41); left eye still open (94 iris pixels, source 179); left eye: lash line colour differs from the source (distance 38); right eye still open (52 iris pixels, source 198) | try 3: left eye still open (103 iris pixels, source 179); left eye: lash line colour differs from the source (distance 56); right eye still open (131 iris pixels, source 198); right eye: lash line colour differs from the source (distance 44))"
+        },
+        {
+          "n": 6,
+          "seed": 1058665256,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy_blink-a6.cut.png",
+          "at": "2026-12-16T23:05:00.130Z",
+          "from": {
+            "item": "nora/happy",
+            "n": 9
+          },
+          "note": "AI blink failed 3 checks, squeezed shut without AI (try 1: right eye: colours that are neither skin nor lash (14%: eye shadow, blush or a new shape) | try 2: left eye still open (94 iris pixels, source 179); left eye: lash line colour differs from the source (distance 38); right eye still open (52 iris pixels, source 198) | try 3: left eye still open (103 iris pixels, source 179); left eye: lash line colour differs from the source (distance 56); right eye still open (131 iris pixels, source 198); right eye: lash line colour differs from the source (distance 44))"
+        },
+        {
+          "n": 7,
+          "seed": 1058665256,
+          "method": "squash",
+          "turbo": false,
+          "file": "stories\\test-story\\.art-work\\nora\\happy_blink-a7.cut.png",
+          "at": "2026-12-16T23:09:47.002Z",
+          "from": {
+            "item": "nora/happy",
+            "n": 9
+          },
+          "note": "AI blinks failed the check 3x (brows faded, eye shadow, blots); squeezed shut without AI: both eyes shut, nothing else changed",
+          "verdict": "ok"
+        }
+      ],
+      "chosen": 7
     }
   },
   "log": [

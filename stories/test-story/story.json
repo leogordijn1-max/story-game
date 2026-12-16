@@ -42,13 +42,14 @@
         ]
       },
       "posture": "She stands relaxed and confident with her weight on one hip, one hand in her coat pocket, her other hand resting on the belt of her coat with her empty fingers relaxed, her head tilted slightly as if she knows something you don't.",
-      "expression_range": "dry humour, but her feelings show clearly on her face, in anime style: a sly half-smile when she is pleased, open tears when she is sad, wide eyes when she is afraid",
+      "expression_range": "dry humour, but her feelings show clearly on her face, in anime style: a confident, crooked half-smile when she is pleased, a rare big laugh when something really gets her, open tears when she is sad, raised brows and wide eyes when she is afraid",
       "avoid": ["keys on the belt", "keys at the waist", "pin on the keys", "dinosaur on the necklace"],
       "expressions": {
         "neutral": "a calm, curious look with a hint of mischief, one eyebrow raised a fraction, her lips closed and not smiling",
-        "happy": "clearly happy and amused: a wide, crooked grin that pulls up one side of her mouth more than the other, a small open-mouthed laugh, her eyes narrowed into happy curves and her eyebrows relaxed and raised",
+        "happy": "pleased and amused in her own dry way: a confident, lopsided smirk where only one corner of her mouth curls up while the other stays almost straight, her lips closed, her eyes half-lidded and narrowed with knowing amusement, and one eyebrow raised",
         "sad": "clearly sad and crying: tears running down both cheeks, her eyes glossy and half-lowered, the inner ends of her eyebrows raised high in a worried slant, and her mouth closed in a trembling, wobbly frown with both corners pulled down hard",
-        "scared": "terrified: her eyes opened very wide and round with tiny pupils and white showing all around the irises, her eyebrows raised high and pulled together, her face pale, a drop of sweat on her temple, and her mouth wide open in a gasp"
+        "scared": "frightened: her eyebrows raised high and drawn together so their inner ends point up in a worried slant, her eyes opened wide with small pupils in her normal amber irises and white showing around them, her mouth a little open, her face a little paler than usual, and a drop of sweat on her temple",
+        "laugh": "laughing out loud: a big, genuine open-mouthed laugh, her eyes squeezed shut into happy upward curves, her eyebrows raised and relaxed, a light blush on her cheeks"
       }
     }
   },
@@ -129,12 +130,13 @@
       "background": "bg_black",
       "fx": [],
       "lines": [
-        { "text": "[TEST] Nora shows every mood on a black background. Stay a few seconds on each line: she blinks in every mood, and there is no light edge around her." },
+        { "text": "[TEST] Nora shows every mood on a black background. Stay a few seconds on each line: she blinks in the calm moods (not while laughing, her eyes are shut then), and there is no light edge around her." },
         { "speaker": "nora", "text": "This is how I look most nights.", "mood": "neutral" },
         { "speaker": "nora", "text": "And this is me when the coffee machine works.", "mood": "happy" },
         { "speaker": "nora", "text": "...and this is me when it doesn't.", "mood": "sad" },
         { "speaker": "nora", "text": "What was that noise?", "mood": "scared" },
-        { "text": "[TEST] Every mood has its own blink: blink for neutral, happy_blink, sad_blink and scared_blink. Only the eyes change." }
+        { "speaker": "nora", "text": "...Oh. The radiator. You should see your face.", "mood": "laugh" },
+        { "text": "[TEST] A mood with a blink image blinks (blink, happy_blink, sad_blink, scared_blink); only the eyes change, nothing around them. A mood without one (laugh) never blinks." }
       ],
       "next": "m000"
     },

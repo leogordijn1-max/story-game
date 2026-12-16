@@ -23,7 +23,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join } from 'node:path';
 import { Comfy, UserError, loadConfig } from './art/comfy';
 import type { ComfyConfig, Method } from './art/comfy';
-import { applyMask, compositeFace, contactSheet, contentBox, ellipseMask, expressionOval, eyeBand, faceRegion, finishBackground, finishCharacter } from './art/images';
+import { applyMask, compositeFace, contactSheet, contentBox, ellipseMask, expressionOval, faceRegion, finishBackground, finishCharacter } from './art/images';
+import { checkBlink, eyeMask, findEyes, pasteMask, squashBlink } from './art/blink';
 import type { Box, Face } from './art/images';
 import sharp from 'sharp';
 import { loadReport, saveReport } from './art/report';
@@ -52,7 +53,7 @@ interface Assets {
 
 const BASE = 'neutral';
 const CLOSED_EYES =
-  'both eyes closed in the middle of a blink: the eyelids are fully shut and drawn as two calm curved lines, with no pupils or eye whites showing';
+  'both eyes closed in the middle of a blink: the eyelids are fully shut and each is drawn as one calm curved lash line, dark and as thick as the upper lashes, with no pupils or eye whites showing';
 const OPEN_EYES_NEGATIVE = 'open eyes, pupils, irises, half-closed eyes';
 const IMAGE_EXT = /\.(png|webp|jpe?g|svg|avif)$/i;
 
@@ -122,6 +123,8 @@ function negativeFor(id: string, base: string, face = ''): string {
   if (isAdult(designs[id])) extra.push(ADULT_NEGATIVE);
   if (designs[id].avoid?.length) extra.push(designs[id].avoid!.join(', '));
   if (face && !/smil|grin|laugh/i.test(face)) extra.push('smile, smiling, grin');
+  // Fear drawn with lowered, pulled-together brows and a red face reads as anger: fear raises the brows.
+  if (/afraid|scared|fright|terrif|\bfear/i.test(face)) extra.push('angry, furious, frown, furrowed brows, eyebrows pulled down, glaring, glowing eyes, red face');
   if (/lips (stay |are |kept )?closed|closed lips|lips pressed|mouth (stays )?closed/i.test(face)) extra.push('teeth, open mouth, wide grin');
   return [base, ...extra].join(', ');
 }
@@ -162,7 +165,9 @@ async function main(): Promise<void> {
     const st = readStyle(artStyle);
     const faceMethod = !closes && mood !== BASE && ((option('method')?.[0] as Method) ?? loadConfig().expressions.method) === 'face';
     console.log(
-      faceMethod
+      closes
+        ? expressionFacePrompt(designs[id], CLOSED_EYES, st.style, undefined, true)
+        : faceMethod
         ? expressionFacePrompt(designs[id], faceText(id, mood), st.style, st.expressions)
         : characterPrompt(designs[id], faceText(id, mood), st.style, assets.accent, mood === BASE, appealOf(id), !!closes, st.expressions),
     );
@@ -439,10 +444,13 @@ async function generate(ctx: Ctx, item: string, n: number, retry = false): Promi
   const file = `${work}-a${n}`;
   let attempt: Attempt;
 
-  if (item.includes('/')) {
+  const blinkOfItem = item.includes('/') ? blinkOf(item.split('/')[1]) : undefined;
+  if (blinkOfItem) {
+    attempt = await makeBlink(ctx, item, blinkOfItem, n, file, offset);
+  } else if (item.includes('/')) {
     const [id, mood] = item.split('/');
     const c = assets.characters![id];
-    const closes = blinkOf(mood); // the mood this blink closes the eyes of
+    const closes = blinkOf(mood); // the mood this blink closes the eyes of (blinks are made by makeBlink)
     const isBase = mood === BASE;
     // Blinks always redraw only the eyes of their own expression; expressions use the chosen method.
     const method = isBase ? 'text' : closes ? 'eyes' : ctx.method;
@@ -462,11 +470,11 @@ async function generate(ctx: Ctx, item: string, n: number, retry = false): Promi
       from = { item: fromItem, n: src.n };
       seed = src.seed + 1 + offset;
       if (method === 'face' || method === 'eyes') {
-        // Redraw only a soft oval around the face (or a band over the eyes); everything else stays the source, pixel for pixel.
+        // Redraw only a soft oval around the face; everything else stays the source, pixel for pixel.
         const source = sourceImages(src);
         const { width, height } = await sharp(source.cut).metadata();
         const ellipse = readEllipse(ctx.storyId, id);
-        const mask = await ellipseMask(width!, height!, method === 'eyes' ? eyeBand(ellipse) : expressionOval(ellipse));
+        const mask = await ellipseMask(width!, height!, expressionOval(ellipse));
         inpaint = { ...source, mask };
         const image = await ctx.comfy.upload(source.flat, `story-game-${ctx.storyId}-${id}-${closes ?? BASE}-source.png`);
         const maskName = await ctx.comfy.upload(mask, `story-game-${ctx.storyId}-${id}-${method}-mask.png`);
@@ -526,8 +534,75 @@ async function generate(ctx: Ctx, item: string, n: number, retry = false): Promi
 }
 
 /**
+ * A blink: the eyes of its own expression closed, and nothing else. Each eye gets a tight mask (lid, eye, lashes; not the
+ * brow or the nose); only that area goes back onto the source. A check then demands that nothing outside the mask changed
+ * and that each eye is really shut (one lash line, in the colour and thickness of the source's). Up to 3 tries with new
+ * seeds; if all fail, the eyes are closed without AI (squashBlink), which always works.
+ */
+async function makeBlink(ctx: Ctx, item: string, closes: string, n: number, file: string, offset: number): Promise<Attempt> {
+  const [id] = item.split('/');
+  const fromItem = `${id}/${closes}`;
+  const src = chosenAttempt(ctx.report, fromItem);
+  if (!src) throw new UserError(`Make ${fromItem} first: npm run art -- ${ctx.storyId} --only ${fromItem}`);
+  const source = sourceImages(src);
+  const { width, height } = await sharp(source.cut).metadata();
+  const eyes = await findEyes(source.flat, readEllipse(ctx.storyId, id));
+  if (!eyes.length) throw new UserError(`No eyes found in ${fromItem}; look at eye-check.png (--face-check ${id}).`);
+  // The model draws in a wider mask (it needs to see where the eye ends); only the tight one goes back onto the source.
+  const drawMask = await eyeMask(width!, height!, eyes);
+  const mask = await pasteMask(source.flat, eyes);
+  write(`${file}.inpaint.png`, mask);
+  const image = await ctx.comfy.upload(source.flat, `story-game-${ctx.storyId}-${id}-${closes}-source.png`);
+  const maskName = await ctx.comfy.upload(drawMask, `story-game-${ctx.storyId}-${id}-eyes-mask.png`);
+  const positive = expressionFacePrompt(designs[id], CLOSED_EYES, ctx.style.style, undefined, true);
+  const negative = negativeFor(id, `${ctx.style.negative}, ${OPEN_EYES_NEGATIVE}`);
+  const from = { item: fromItem, n: src.n };
+  const failures: string[] = [];
+  let seed = src.seed + 1 + offset;
+  process.stdout.write(`  ${item} (attempt ${n}, eyes${ctx.turbo ? ', turbo' : ''}${eyes.length < 2 ? ', only one eye found' : ''}) … `);
+  for (let t = 1; t <= 3; t++) {
+    seed = src.seed + 1 + offset + (t - 1) * 104729;
+    const out = await ctx.comfy.run(
+      buildWorkflow(ctx.config, {
+        kind: 'character', positive, negative, seed, turbo: ctx.turbo,
+        init: { image, mask: maskName, denoise: ctx.config.expressions.faceBlinkDenoise },
+        removeBackground: false,
+      }),
+      [SAVE_IMAGE],
+    );
+    const result = await compositeFace(source.flat, source.cut, out[SAVE_IMAGE], mask);
+    const check = await checkBlink(source.flat, result.flat, mask, eyes);
+    write(`${file}-try${t}.flat.png`, result.flat);
+    if (check.ok) {
+      write(`${file}.raw.png`, out[SAVE_IMAGE]);
+      write(`${file}.flat.png`, result.flat);
+      write(`${file}.cut.png`, result.cut);
+      await finishItem(ctx, item, file, result.cut);
+      process.stdout.write(`(check passed on try ${t}) `);
+      const note = `check passed on try ${t}${failures.length ? ` (${failures.join(' | ')})` : ''}`;
+      return { n, seed, method: 'eyes', turbo: ctx.turbo, file: `${file}.cut.png`, at: new Date().toISOString(), from, note };
+    }
+    failures.push(`try ${t}: ${check.reasons.join('; ')}`);
+    process.stdout.write(`(try ${t} failed: ${check.reasons.join('; ')}) `);
+  }
+  // Three failures: close the eyes without AI.
+  const squashed = await squashBlink(source.flat, eyes);
+  write(`${file}.raw.png`, squashed);
+  const result = await compositeFace(source.flat, source.cut, squashed, mask);
+  write(`${file}.flat.png`, result.flat);
+  write(`${file}.cut.png`, result.cut);
+  await finishItem(ctx, item, file, result.cut);
+  const check = await checkBlink(source.flat, result.flat, mask, eyes);
+  process.stdout.write(`(AI failed 3 times: eyes squeezed shut without AI${check.ok ? '' : `; check: ${check.reasons.join('; ')}`}) `);
+  return {
+    n, seed: src.seed, method: 'squash', turbo: ctx.turbo, file: `${file}.cut.png`, at: new Date().toISOString(), from,
+    note: `AI blink failed 3 checks, squeezed shut without AI (${failures.join(' | ')})`,
+  };
+}
+
+/**
  * Finds the face in a base image, saves it as face.json (what the face method and the blinks use)
- * and draws the face oval and the eye band over the base, to check before the expressions are made.
+ * and draws the face oval (expressions) and the eye masks (blinks) over the base, to check before they are made.
  */
 async function writeFaceCheck(dir: string, cutFile: string): Promise<[string, string]> {
   const cut = readFileSync(cutFile);
@@ -538,7 +613,10 @@ async function writeFaceCheck(dir: string, cutFile: string): Promise<[string, st
   const out = join(dir, 'face-check.png');
   const eyesOut = join(dir, 'eye-check.png');
   await sharp(raw).composite([{ input: await ellipseMask(width!, height!, expressionOval(face)), blend: 'screen' }]).toFile(out);
-  await sharp(raw).composite([{ input: await ellipseMask(width!, height!, eyeBand(face)), blend: 'screen' }]).toFile(eyesOut);
+  // The blink's paste mask: each eye found in the flat image (raw for a base made before flat images existed).
+  const flatFile = existsSync(cutFile.replace(/\.cut\.png$/, '.flat.png')) ? cutFile.replace(/\.cut\.png$/, '.flat.png') : cutFile.replace(/\.cut\.png$/, '.raw.png');
+  const eyes = await findEyes(readFileSync(flatFile), face);
+  await sharp(raw).composite([{ input: await sharp(await pasteMask(readFileSync(flatFile), eyes)).toColourspace('srgb').png().toBuffer(), blend: 'screen' }]).toFile(eyesOut);
   return [out, eyesOut];
 }
 
@@ -554,7 +632,8 @@ async function finishItem(ctx: RecutCtx, item: string, file: string, cut: Buffer
 
 /**
  * A blind check of the expressions: the faces of every mood (no blinks), shuffled and numbered, without names,
- * on a dark sheet. The key goes to a separate file: name every emotion from the sheet first, then compare.
+ * on a dark sheet. The key goes to a separate file: name every emotion from the sheet first, then compare. It also prints
+ * the character's vibe and expression_range: each face must fit those too, not only be recognisable.
  */
 async function doEmotionCheck(storyId: string, assets: Assets, id: string): Promise<void> {
   const c = assets.characters?.[id];
@@ -589,7 +668,10 @@ async function doEmotionCheck(storyId: string, assets: Assets, id: string): Prom
   const key = join(work, `emotion-check-key-${Date.now()}.json`);
   write(sheet, await contactSheet(tiles, 400, { r: 24, g: 24, b: 28 }));
   write(key, JSON.stringify(Object.fromEntries(order.map((m, i) => [i + 1, m])), null, 2) + '\n');
+  const d = designs[id];
   console.log(`Sheet: ${sheet}\nName the emotion of every number first (without the mood names), then compare with: ${key}`);
+  // Recognisable is not enough: every face must also be this character.
+  console.log(`Then check every face against who she or he is; does each expression fit?\n  vibe: ${d?.vibe ?? '(none)'}\n  expression_range: ${d?.expression_range ?? '(none)'}`);
 }
 
 // ---------- touch-up ----------
@@ -681,7 +763,7 @@ async function doRecut(ctx: RecutCtx, only?: string): Promise<void> {
         }
         let cut: Buffer;
         // Inpainted attempts (face, eyes) are put over their source again; the others have their own background mask.
-        if (a.method !== 'face' && a.method !== 'eyes' && a.method !== 'touch') {
+        if (a.method !== 'face' && a.method !== 'eyes' && a.method !== 'touch' && a.method !== 'squash') {
           if (!existsSync(`${file}.mask.png`)) {
             console.log(`  ${item} attempt ${a.n}: no saved mask, skipped`);
             continue;
